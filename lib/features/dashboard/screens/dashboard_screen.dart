@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/seismic_provider.dart';
 import '../../../core/constants/ui_constants.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../announcements/widgets/announcement_feed.dart';
 import '../widgets/alert_status_panel.dart';
 import '../widgets/decision_logic_panel.dart';
 import '../widgets/metrics_grid.dart';
@@ -118,6 +119,8 @@ class DashboardScreen extends StatelessWidget {
                   'Live readings from your seismic sensor',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+                const SizedBox(height: UiConstants.defaultPadding),
+                const AnnouncementFeed(limit: 3),
                 const SizedBox(height: UiConstants.defaultPadding),
                 const AlertStatusPanel(),
                 const SizedBox(height: UiConstants.defaultPadding),

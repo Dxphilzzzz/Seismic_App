@@ -1,0 +1,10 @@
+{
+  "name": "seismic-admin-bootstrap",
+  "private": true,
+  "scripts": {
+    "bootstrap": "node bootstrap-admin.cjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

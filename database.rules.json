@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "announcements": {
+      ".read": "(auth != null && auth.token.admin == true) || (query.orderByChild == 'published' && query.equalTo == true)",
+      ".indexOn": ["published", "updatedAt"],
+      "$announcementId": {
+        ".read": "(auth != null && auth.token.admin == true) || data.child('published').val() == true",
+        ".write": "auth != null && auth.token.admin == true",
+        ".validate": "newData.hasChildren(['title', 'message', 'published', 'createdAt', 'updatedAt']) && newData.numChildren() == 5",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+        },
+        "published": {
+          ".validate": "newData.isBoolean()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        }
+      }
+    }
+  }
+}

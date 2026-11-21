@@ -40,6 +40,8 @@ migrate_working_dir/
 /error.json
 /path.txt
 /android/local.properties
+/firebase.env.json
+/tools/admin_bootstrap/node_modules/
 
 # Symbolication related
 app.*.symbols
