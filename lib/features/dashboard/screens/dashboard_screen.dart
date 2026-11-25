@@ -36,7 +36,7 @@ class DashboardScreen extends StatelessWidget {
         actions: [
           Consumer<SeismicProvider>(
             builder: (context, provider, child) {
-              final isLive = provider.currentHealth != null;
+              final isLive = provider.isSensorAvailable;
               return Padding(
                 padding: const EdgeInsets.only(right: 4),
                 child: Row(
@@ -88,13 +88,15 @@ class DashboardScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    const Text('Demo'),
-                    Switch(
-                      value: provider.isSimulating,
-                      onChanged: provider.toggleEarthquakeSimulation,
-                      activeThumbColor: AppColors.criticalRed,
-                    ),
+                    if (provider.supportsSimulation) ...[
+                      const SizedBox(width: 8),
+                      const Text('Demo'),
+                      Switch(
+                        value: provider.isSimulating,
+                        onChanged: provider.toggleEarthquakeSimulation,
+                        activeThumbColor: AppColors.criticalRed,
+                      ),
+                    ],
                   ],
                 ),
               );

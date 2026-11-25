@@ -26,6 +26,51 @@ class SeismicData {
     required this.intensity,
     required this.level,
   });
+
+  factory SeismicData.fromRealtimeDatabase(String id, Object? value) {
+    if (value is! Map) {
+      throw const FormatException('Sensor reading is not an object.');
+    }
+
+    final data = <String, Object?>{};
+    value.forEach((key, value) {
+      if (key is String) data[key] = value;
+    });
+
+    final magnitude = data['magnitude'];
+    final x = data['x'];
+    final y = data['y'];
+    final z = data['z'];
+    final status = data['status'];
+    final timestamp = data['timestamp'];
+    const statuses = {'WEAK', 'MODERATE', 'STRONG'};
+
+    if (magnitude is! num ||
+        x is! num ||
+        y is! num ||
+        z is! num ||
+        status is! String ||
+        !statuses.contains(status) ||
+        timestamp is! num) {
+      throw const FormatException('Sensor reading data is incomplete.');
+    }
+
+    final timestampValue = timestamp.toInt();
+    final timestampMillis = timestampValue < 10000000000
+        ? timestampValue * 1000
+        : timestampValue;
+    final intensity = magnitude.toDouble();
+
+    return SeismicData(
+      id: id,
+      timestamp: DateTime.fromMillisecondsSinceEpoch(timestampMillis),
+      x: x.toDouble(),
+      y: y.toDouble(),
+      z: z.toDouble(),
+      intensity: intensity,
+      level: classifyIntensity(intensity),
+    );
+  }
 }
 
 class SeismicDataAdapter extends TypeAdapter<SeismicData> {

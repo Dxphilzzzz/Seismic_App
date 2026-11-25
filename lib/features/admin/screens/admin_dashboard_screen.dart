@@ -1,24 +1,21 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 import '../../../core/firebase/firebase_configuration.dart';
-import '../../../core/providers/seismic_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../features/dashboard/widgets/sensor_status_panel.dart';
-import '../../../features/dashboard/widgets/solar_battery_panel.dart';
 import '../../../models/announcement.dart';
-import '../../../services/admin_auth_service.dart';
 import '../../../services/announcement_service.dart';
+import 'admin_announcement_logs_screen.dart';
 
-class AdminDashboardScreen extends StatefulWidget {
-  const AdminDashboardScreen({super.key});
+class AdminAnnouncementsScreen extends StatefulWidget {
+  const AdminAnnouncementsScreen({super.key});
 
   @override
-  State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
+  State<AdminAnnouncementsScreen> createState() =>
+      _AdminAnnouncementsScreenState();
 }
 
-class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
+class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
   final _announcementService = AnnouncementService();
   late final Stream<List<Announcement>>? _announcements;
 
@@ -28,15 +25,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     _announcements = FirebaseConfiguration.isConfigured
         ? _announcementService.watchAllAnnouncements()
         : null;
-  }
-
-  Future<void> _signOut() async {
-    try {
-      await AdminAuthService().signOut();
-      if (mounted) Navigator.of(context).pop();
-    } on FirebaseAuthException catch (error) {
-      if (mounted) _showMessage(error.message ?? error.code);
-    }
   }
 
   Future<void> _editAnnouncement([Announcement? announcement]) async {
@@ -78,11 +66,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     if (shouldDelete != true) return;
 
     try {
-      await _announcementService.delete(announcement.id);
+      await _announcementService.delete(announcement);
     } on FirebaseException catch (error) {
       if (mounted) {
         _showMessage('Could not delete announcement: ${error.message}');
       }
+    } on StateError catch (error) {
+      if (mounted) _showMessage(error.message);
     }
   }
 
@@ -95,18 +85,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Admin dashboard'),
-        actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            onPressed: _signOut,
-            icon: const Icon(Icons.logout),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Announcements')),
       body: FirebaseConfiguration.isConfigured
-          ? _buildDashboard(context)
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  'Create and manage public notices',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _buildAnnouncementList(),
+              ],
+            )
           : const Center(child: Text('Firebase is not configured.')),
       floatingActionButton: FirebaseConfiguration.isConfigured
           ? FloatingActionButton.extended(
@@ -115,70 +108,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               label: const Text('Announcement'),
             )
           : null,
-    );
-  }
-
-  Widget _buildDashboard(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              Text(
-                'Live component status',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-              Consumer<SeismicProvider>(
-                builder: (context, provider, child) {
-                  final health = provider.currentHealth;
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Icon(
-                            health == null
-                                ? Icons.cloud_off_outlined
-                                : Icons.cloud_done_outlined,
-                            color: health == null
-                                ? AppColors.secondaryText
-                                : AppColors.normalGreen,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              health == null
-                                  ? 'Sensor stream is waiting for readings.'
-                                  : 'Sensor stream is active.',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              const SolarBatteryPanel(),
-              const SizedBox(height: 12),
-              const SensorStatusPanel(),
-              const SizedBox(height: 24),
-              Text(
-                'Announcements',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-              _buildAnnouncementList(),
-            ]),
-          ),
-        ),
-      ],
     );
   }
 
@@ -229,6 +158,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     trailing: Wrap(
                       spacing: 2,
                       children: [
+                        IconButton(
+                          tooltip: 'History',
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => AdminAnnouncementLogsScreen(
+                                  announcementId: announcement.id,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.history),
+                        ),
                         IconButton(
                           tooltip: 'Edit',
                           onPressed: () => _editAnnouncement(announcement),

@@ -31,4 +31,41 @@ void main() {
       );
     });
   });
+
+  group('AnnouncementLog.fromData', () {
+    test('parses an announcement audit entry', () {
+      final log = AnnouncementLog.fromData('log-1', {
+        'announcementId': 'notice-1',
+        'title': 'Sensor maintenance',
+        'action': 'published',
+        'actorUid': 'admin-1',
+        'actorEmail': 'admin@seismic.app',
+        'timestamp': 3000,
+      });
+
+      expect(log.id, 'log-1');
+      expect(log.announcementId, 'notice-1');
+      expect(log.action, 'published');
+      expect(log.actorEmail, 'admin@seismic.app');
+      expect(log.timestamp, 3000);
+    });
+
+    test('rejects invalid action and incomplete audit entries', () {
+      expect(
+        () => AnnouncementLog.fromData('log-2', {
+          'announcementId': 'notice-1',
+          'title': 'Sensor maintenance',
+          'action': 'restored',
+          'actorUid': 'admin-1',
+          'actorEmail': 'admin@seismic.app',
+          'timestamp': 3000,
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => AnnouncementLog.fromData('log-3', null),
+        throwsFormatException,
+      );
+    });
+  });
 }

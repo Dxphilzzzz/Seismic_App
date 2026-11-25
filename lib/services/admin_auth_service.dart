@@ -13,6 +13,15 @@ class AdminAuthService {
       throw StateError('Firebase did not return a signed-in user.');
     }
 
+    await verifyCurrentAdmin();
+  }
+
+  Future<void> verifyCurrentAdmin() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AdminAccessDeniedException();
+    }
+
     final token = await user.getIdTokenResult(true);
     if (token.claims?['admin'] != true) {
       await _auth.signOut();

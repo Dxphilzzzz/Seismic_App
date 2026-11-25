@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/firebase/firebase_configuration.dart';
 import '../../../services/admin_auth_service.dart';
-import 'admin_dashboard_screen.dart';
+import 'admin_home_screen.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
@@ -44,7 +44,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       );
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const AdminDashboardScreen()),
+        MaterialPageRoute<void>(builder: (_) => const AdminHomeScreen()),
       );
     } on FirebaseAuthException catch (error) {
       if (mounted) {

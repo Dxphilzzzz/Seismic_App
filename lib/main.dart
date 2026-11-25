@@ -8,6 +8,8 @@ import 'shared/widgets/bottom_nav_bar.dart';
 import 'services/storage_service.dart';
 import 'services/notification_service.dart';
 import 'services/mock_sensor_service.dart';
+import 'services/firebase_sensor_service.dart';
+import 'services/sensor_service.dart';
 import 'core/providers/seismic_provider.dart';
 
 void main() async {
@@ -15,20 +17,20 @@ void main() async {
 
   if (FirebaseConfiguration.isConfigured) {
     await Firebase.initializeApp(options: FirebaseConfiguration.options);
+    await FirebaseConfiguration.configureEmulators();
   }
 
   await StorageService.init();
   await NotificationService.init();
 
-  final mockSensorService = MockSensorService();
-  mockSensorService.startMocking();
+  final SensorService sensorService = FirebaseConfiguration.isConfigured
+      ? FirebaseSensorService()
+      : MockSensorService();
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => SeismicProvider(mockSensorService),
-        ),
+        ChangeNotifierProvider(create: (_) => SeismicProvider(sensorService)),
       ],
       child: const SeismicMonitoringApp(),
     ),

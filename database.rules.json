@@ -1,5 +1,30 @@
 {
   "rules": {
+    "readings": {
+      ".read": "true",
+      "$readingId": {
+        ".write": "auth != null && auth.token.sensor == true && newData.exists()",
+        ".validate": "newData.hasChildren(['magnitude', 'status', 'x', 'y', 'z', 'timestamp']) && newData.numChildren() == 6",
+        "magnitude": {
+          ".validate": "newData.isNumber()"
+        },
+        "status": {
+          ".validate": "newData.val() == 'WEAK' || newData.val() == 'MODERATE' || newData.val() == 'STRONG'"
+        },
+        "x": {
+          ".validate": "newData.isNumber()"
+        },
+        "y": {
+          ".validate": "newData.isNumber()"
+        },
+        "z": {
+          ".validate": "newData.isNumber()"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        }
+      }
+    },
     "announcements": {
       ".read": "(auth != null && auth.token.admin == true) || (query.orderByChild == 'published' && query.equalTo == true)",
       ".indexOn": ["published", "updatedAt"],
@@ -17,9 +42,35 @@
           ".validate": "newData.isBoolean()"
         },
         "createdAt": {
-          ".validate": "newData.isNumber()"
+          ".validate": "newData.isNumber() && (!data.exists() || newData.val() == data.val())"
         },
         "updatedAt": {
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "announcementLogs": {
+      ".read": "auth != null && auth.token.admin == true",
+      ".indexOn": ["timestamp", "announcementId"],
+      "$logId": {
+        ".write": "auth != null && auth.token.admin == true && !data.exists() && newData.child('actorUid').val() == auth.uid",
+        ".validate": "newData.hasChildren(['announcementId', 'title', 'action', 'actorUid', 'actorEmail', 'timestamp']) && newData.numChildren() == 6",
+        "announcementId": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+        },
+        "action": {
+          ".validate": "newData.val() == 'created' || newData.val() == 'updated' || newData.val() == 'published' || newData.val() == 'unpublished' || newData.val() == 'deleted'"
+        },
+        "actorUid": {
+          ".validate": "newData.isString() && newData.val() == auth.uid"
+        },
+        "actorEmail": {
+          ".validate": "newData.isString()"
+        },
+        "timestamp": {
           ".validate": "newData.isNumber()"
         }
       }

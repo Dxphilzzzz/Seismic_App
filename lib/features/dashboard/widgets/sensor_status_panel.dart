@@ -11,7 +11,7 @@ class SensorStatusPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<SeismicProvider>(
       builder: (context, provider, child) {
-        final isOnline = provider.currentHealth != null;
+        final isOnline = provider.isSensorAvailable;
         return CustomCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

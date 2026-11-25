@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../../models/seismic_data.dart';
 import '../../models/system_health.dart';
-import '../../services/mock_sensor_service.dart';
+import '../../services/sensor_service.dart';
 import '../../services/storage_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/audio_service.dart';
@@ -9,25 +11,37 @@ import '../../services/audio_service.dart';
 class SeismicProvider with ChangeNotifier {
   static const int _maxHistoryLength = 500;
 
-  final MockSensorService _sensorService;
+  final SensorService _sensorService;
 
   List<SeismicData> _historicalData = [];
   SeismicData? _currentData;
   SystemHealth? _currentHealth;
+  bool _isSensorAvailable = false;
+  String? _sensorError;
   bool _isAlertActive = false;
   String _trendStatus = 'Stable'; // Stable, Rising, Dangerous
   bool _isSimulating = false;
+  StreamSubscription<SeismicData>? _seismicSubscription;
+  StreamSubscription<SystemHealth?>? _healthSubscription;
+  StreamSubscription<bool>? _availabilitySubscription;
+  StreamSubscription<Object>? _errorSubscription;
 
   List<SeismicData> get historicalData => _historicalData;
   SeismicData? get currentData => _currentData;
   SystemHealth? get currentHealth => _currentHealth;
+  bool get isSensorAvailable => _isSensorAvailable;
+  String? get sensorError => _sensorError;
   bool get isAlertActive => _isAlertActive;
   String get trendStatus => _trendStatus;
   bool get isSimulating => _isSimulating;
+  bool get supportsSimulation => _sensorService.supportsSimulation;
+  String get sensorSource => _sensorService.sourceLabel;
 
-  SeismicProvider(this._sensorService) {
+  SeismicProvider(SensorService sensorService)
+    : _sensorService = sensorService {
     _loadHistoricalData();
     _listenToStreams();
+    _sensorService.start();
   }
 
   void _loadHistoricalData() {
@@ -53,12 +67,16 @@ class SeismicProvider with ChangeNotifier {
   }
 
   void _listenToStreams() {
-    _sensorService.seismicStream.listen((data) {
+    _seismicSubscription = _sensorService.seismicStream.listen((data) {
       _currentData = data;
+      _sensorError = null;
+      _historicalData.removeWhere((reading) => reading.id == data.id);
       _historicalData.add(data);
+      _historicalData.sort((a, b) => a.timestamp.compareTo(b.timestamp));
       if (_historicalData.length > _maxHistoryLength) {
         _historicalData.removeAt(0);
       }
+      _currentData = _historicalData.last;
 
       StorageService.saveSeismicData(data); // Background save
       _analyzeTrend();
@@ -66,8 +84,20 @@ class SeismicProvider with ChangeNotifier {
       notifyListeners();
     });
 
-    _sensorService.healthStream.listen((health) {
+    _healthSubscription = _sensorService.healthStream.listen((health) {
       _currentHealth = health;
+      notifyListeners();
+    });
+
+    _availabilitySubscription = _sensorService.availabilityStream.listen((
+      available,
+    ) {
+      _isSensorAvailable = available;
+      notifyListeners();
+    });
+
+    _errorSubscription = _sensorService.errorStream.listen((error) {
+      _sensorError = error.toString();
       notifyListeners();
     });
   }
@@ -126,6 +156,7 @@ class SeismicProvider with ChangeNotifier {
   }
 
   void toggleEarthquakeSimulation(bool simulate) {
+    if (!_sensorService.supportsSimulation) return;
     _isSimulating = simulate;
     _sensorService.toggleEarthquakeSimulation(simulate);
     notifyListeners();
@@ -135,5 +166,15 @@ class SeismicProvider with ChangeNotifier {
     _isAlertActive = false;
     AudioService.stopSiren();
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _seismicSubscription?.cancel();
+    _healthSubscription?.cancel();
+    _availabilitySubscription?.cancel();
+    _errorSubscription?.cancel();
+    _sensorService.stop();
+    super.dispose();
   }
 }

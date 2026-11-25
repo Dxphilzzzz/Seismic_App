@@ -41,6 +41,8 @@ migrate_working_dir/
 /path.txt
 /android/local.properties
 /firebase.env.json
+/firebase.emulator.env.json
+**/google-services.json
 /tools/admin_bootstrap/node_modules/
 
 # Symbolication related
