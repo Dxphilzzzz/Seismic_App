@@ -10,6 +10,8 @@ import '../../../../core/providers/seismic_provider.dart';
 class TimePatternPanel extends StatelessWidget {
   const TimePatternPanel({super.key});
 
+  static const Duration timeWidth = Duration(minutes: 10);
+
   @override
   Widget build(BuildContext context) {
     return CustomCard(
@@ -20,11 +22,20 @@ class TimePatternPanel extends StatelessWidget {
             children: [
               const Icon(Icons.show_chart, color: AppColors.primaryText),
               const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Live Seismograph',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
               Text(
-                'Live Seismograph',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+                'Time width: 10 mins',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.secondaryText,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -41,12 +52,25 @@ class TimePatternPanel extends StatelessWidget {
                   );
                 }
 
-                final readings = history.length > 100
-                    ? history.sublist(history.length - 100)
-                    : history;
+                final latestTimestamp = history
+                    .map((reading) => reading.timestamp)
+                    .reduce((a, b) => a.isAfter(b) ? a : b);
+                final chartEnd = latestTimestamp;
+                final chartStart = chartEnd.subtract(timeWidth);
+                final readings = history
+                    .where(
+                      (reading) =>
+                          !reading.timestamp.isBefore(chartStart) &&
+                          !reading.timestamp.isAfter(chartEnd),
+                    )
+                    .toList()
+                  ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
                 final spots = [
-                  for (var i = 0; i < readings.length; i++)
-                    FlSpot(i.toDouble(), readings[i].intensity),
+                  for (final reading in readings)
+                    FlSpot(
+                      reading.timestamp.millisecondsSinceEpoch.toDouble(),
+                      reading.intensity,
+                    ),
                 ];
                 final maxMagnitude = readings
                     .map((reading) => reading.intensity)
@@ -54,23 +78,30 @@ class TimePatternPanel extends StatelessWidget {
                 final chartMaxY = math
                     .max(13.0, maxMagnitude * 1.15)
                     .toDouble();
-                final chartMaxX = math
-                    .max(1.0, (readings.length - 1).toDouble())
-                    .toDouble();
+                final chartMinX = chartStart.millisecondsSinceEpoch.toDouble();
+                final chartMaxX = chartEnd.millisecondsSinceEpoch.toDouble();
+                final chartInterval = timeWidth.inMilliseconds / 4;
 
                 return LineChart(
                   LineChartData(
-                    minX: 0,
+                    minX: chartMinX,
                     maxX: chartMaxX,
                     minY: 0,
                     maxY: chartMaxY,
                     gridData: FlGridData(
                       show: true,
-                      drawVerticalLine: false,
+                      drawVerticalLine: true,
+                      verticalInterval: chartInterval,
                       horizontalInterval: chartMaxY / 4,
                       getDrawingHorizontalLine: (value) {
                         return FlLine(
                           color: AppColors.secondaryText.withValues(alpha: 0.2),
+                          strokeWidth: 1,
+                        );
+                      },
+                      getDrawingVerticalLine: (value) {
+                        return FlLine(
+                          color: AppColors.secondaryText.withValues(alpha: 0.12),
                           strokeWidth: 1,
                         );
                       },
@@ -84,7 +115,27 @@ class TimePatternPanel extends StatelessWidget {
                         sideTitles: SideTitles(showTitles: false),
                       ),
                       bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 28,
+                          interval: chartInterval,
+                          getTitlesWidget: (value, meta) {
+                            final time = DateTime.fromMillisecondsSinceEpoch(
+                              value.round(),
+                            ).toLocal();
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                '${_twoDigits(time.hour)}:${_twoDigits(time.minute)}',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: AppColors.secondaryText,
+                                      fontSize: 9,
+                                    ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                       leftTitles: AxisTitles(
                         sideTitles: SideTitles(
@@ -103,7 +154,10 @@ class TimePatternPanel extends StatelessWidget {
                     borderData: FlBorderData(show: false),
                     lineBarsData: [
                       LineChartBarData(
-                        spots: [FlSpot(0, 10.5), FlSpot(chartMaxX, 10.5)],
+                        spots: [
+                          FlSpot(chartMinX, 10.5),
+                          FlSpot(chartMaxX, 10.5),
+                        ],
                         isCurved: false,
                         color: AppColors.warningYellow,
                         barWidth: 1,
@@ -111,7 +165,7 @@ class TimePatternPanel extends StatelessWidget {
                         dashArray: [5, 5],
                       ),
                       LineChartBarData(
-                        spots: [FlSpot(0, 12), FlSpot(chartMaxX, 12)],
+                        spots: [FlSpot(chartMinX, 12), FlSpot(chartMaxX, 12)],
                         isCurved: false,
                         color: AppColors.criticalRed,
                         barWidth: 1,
@@ -139,8 +193,23 @@ class TimePatternPanel extends StatelessWidget {
           const SizedBox(height: 16),
           Consumer<SeismicProvider>(
             builder: (context, provider, child) {
+              final latestTimestamp = provider.historicalData.isEmpty
+                  ? null
+                  : provider.historicalData
+                        .map((reading) => reading.timestamp)
+                        .reduce((a, b) => a.isAfter(b) ? a : b);
+              final windowStart = latestTimestamp?.subtract(timeWidth);
+              final readingCount = provider.historicalData
+                  .where(
+                    (reading) =>
+                        windowStart != null &&
+                        latestTimestamp != null &&
+                        !reading.timestamp.isBefore(windowStart) &&
+                        !reading.timestamp.isAfter(latestTimestamp),
+                  )
+                  .length;
               return Text(
-                'Last ${provider.historicalData.length > 100 ? 100 : provider.historicalData.length} readings · '
+                'Last $readingCount readings in 10 minutes · '
                 '${provider.trendStatus} trend · thresholds at 10.5 and 12 m/s²',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: provider.trendStatus == 'Stable'
@@ -155,3 +224,5 @@ class TimePatternPanel extends StatelessWidget {
     );
   }
 }
+
+String _twoDigits(int value) => value.toString().padLeft(2, '0');
