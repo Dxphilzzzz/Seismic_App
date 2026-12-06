@@ -7,10 +7,18 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/custom_card.dart';
 import '../../../../core/providers/seismic_provider.dart';
 
-class TimePatternPanel extends StatelessWidget {
+class TimePatternPanel extends StatefulWidget {
   const TimePatternPanel({super.key});
 
-  static const Duration timeWidth = Duration(minutes: 10);
+  @override
+  State<TimePatternPanel> createState() => _TimePatternPanelState();
+}
+
+class _TimePatternPanelState extends State<TimePatternPanel> {
+  static const List<int> _timeWidthOptions = [1, 5, 10, 30];
+  int _selectedTimeWidthMinutes = 10;
+
+  Duration get _timeWidth => Duration(minutes: _selectedTimeWidthMinutes);
 
   @override
   Widget build(BuildContext context) {
@@ -30,12 +38,38 @@ class TimePatternPanel extends StatelessWidget {
                   ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
-              Text(
-                'Time width: 10 mins',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.secondaryText,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Time width:',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.secondaryText,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  DropdownButtonHideUnderline(
+                    child: DropdownButton<int>(
+                      value: _selectedTimeWidthMinutes,
+                      isDense: true,
+                      borderRadius: BorderRadius.circular(12),
+                      items: _timeWidthOptions
+                          .map(
+                            (minutes) => DropdownMenuItem(
+                              value: minutes,
+                              child: Text('$minutes mins'),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (minutes) {
+                        if (minutes != null) {
+                          setState(() => _selectedTimeWidthMinutes = minutes);
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -56,7 +90,7 @@ class TimePatternPanel extends StatelessWidget {
                     .map((reading) => reading.timestamp)
                     .reduce((a, b) => a.isAfter(b) ? a : b);
                 final chartEnd = latestTimestamp;
-                final chartStart = chartEnd.subtract(timeWidth);
+                final chartStart = chartEnd.subtract(_timeWidth);
                 final readings = history
                     .where(
                       (reading) =>
@@ -80,7 +114,7 @@ class TimePatternPanel extends StatelessWidget {
                     .toDouble();
                 final chartMinX = chartStart.millisecondsSinceEpoch.toDouble();
                 final chartMaxX = chartEnd.millisecondsSinceEpoch.toDouble();
-                final chartInterval = timeWidth.inMilliseconds / 4;
+                final chartInterval = _timeWidth.inMilliseconds / 4;
 
                 return LineChart(
                   LineChartData(
@@ -198,7 +232,7 @@ class TimePatternPanel extends StatelessWidget {
                   : provider.historicalData
                         .map((reading) => reading.timestamp)
                         .reduce((a, b) => a.isAfter(b) ? a : b);
-              final windowStart = latestTimestamp?.subtract(timeWidth);
+              final windowStart = latestTimestamp?.subtract(_timeWidth);
               final readingCount = provider.historicalData
                   .where(
                     (reading) =>
@@ -209,7 +243,7 @@ class TimePatternPanel extends StatelessWidget {
                   )
                   .length;
               return Text(
-                'Last $readingCount readings in 10 minutes · '
+                'Last $readingCount readings in $_selectedTimeWidthMinutes minutes · '
                 '${provider.trendStatus} trend · thresholds at 10.5 and 12 m/s²',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: provider.trendStatus == 'Stable'
