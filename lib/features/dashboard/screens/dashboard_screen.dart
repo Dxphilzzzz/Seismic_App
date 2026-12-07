@@ -129,6 +129,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   'Live readings from your seismic sensor',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+                const SizedBox(height: 4),
+                const Text('test sanji'),
                 const SizedBox(height: 10),
                 Row(
                   children: [
