@@ -3,6 +3,8 @@
   "private": true,
   "scripts": {
     "bootstrap": "node bootstrap-admin.cjs",
+    "bootstrap:sensor": "node bootstrap-sensor.cjs",
+    "prune:readings": "node prune-readings.cjs",
     "seed:emulator": "node seed-emulator-admin.cjs"
   },
   "dependencies": {

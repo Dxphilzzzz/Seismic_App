@@ -64,3 +64,8 @@ app.*.map.json
 /ios/Flutter/ephemeral/
 /macos/Flutter/Flutter-Generated.xcconfig
 /macos/Flutter/ephemeral/
+
+# Firebase service-account keys: keep them OUTSIDE the repo (see FIREBASE_CONTRACT.md)
+*-firebase-adminsdk-*.json
+service-account*.json
+serviceAccount*.json

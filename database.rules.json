@@ -4,7 +4,7 @@
       ".read": "true",
       "$readingId": {
         ".write": "auth != null && auth.token.sensor == true && newData.exists()",
-        ".validate": "newData.hasChildren(['magnitude', 'status', 'x', 'y', 'z', 'timestamp']) && newData.numChildren() == 6",
+        ".validate": "newData.hasChildren(['magnitude', 'status', 'x', 'y', 'z', 'timestamp'])",
         "magnitude": {
           ".validate": "newData.isNumber()"
         },
@@ -21,40 +21,92 @@
           ".validate": "newData.isNumber()"
         },
         "timestamp": {
-          ".validate": "newData.isNumber() && newData.val() > 0"
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 300000"
+        },
+        "$other": {
+          ".validate": "false"
         }
       }
     },
+    "sensors": {
+      ".read": "true",
+      "$sensorId": {
+        ".write": "auth != null && auth.token.sensor == true && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'lastSeen', 'online', 'batteryVoltage', 'solarVoltage', 'firmware'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "online": {
+          ".validate": "newData.isBoolean()"
+        },
+        "batteryVoltage": {
+          ".validate": "newData.isNumber()"
+        },
+        "solarVoltage": {
+          ".validate": "newData.isNumber()"
+        },
+        "firmware": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "seismic": {
+      ".read": "auth != null && auth.token.admin == true"
+    },
     "announcements": {
-      ".read": "(auth != null && auth.token.admin == true) || (query.orderByChild == 'published' && query.equalTo == true)",
-      ".indexOn": ["published", "updatedAt"],
+      ".read": "true",
+      ".indexOn": [
+        "published",
+        "updatedAt",
+        "createdAt"
+      ],
       "$announcementId": {
-        ".read": "(auth != null && auth.token.admin == true) || data.child('published').val() == true",
         ".write": "auth != null && auth.token.admin == true",
-        ".validate": "newData.hasChildren(['title', 'message', 'published', 'createdAt', 'updatedAt']) && newData.numChildren() == 5",
+        ".validate": "newData.hasChildren(['title', 'message', 'createdAt']) && (newData.hasChild('published') || newData.hasChild('active'))",
         "title": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
         },
         "message": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
         },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000 && (!data.exists() || newData.val() == data.val())"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
         "published": {
           ".validate": "newData.isBoolean()"
         },
-        "createdAt": {
-          ".validate": "newData.isNumber() && (!data.exists() || newData.val() == data.val())"
+        "active": {
+          ".validate": "newData.isBoolean()"
         },
-        "updatedAt": {
-          ".validate": "newData.isNumber()"
+        "tone": {
+          ".validate": "newData.val() == 'info' || newData.val() == 'maintenance' || newData.val() == 'warning'"
+        },
+        "createdBy": {
+          ".validate": "newData.isString() && newData.val() == auth.token.email"
+        },
+        "$other": {
+          ".validate": "false"
         }
       }
     },
     "announcementLogs": {
       ".read": "auth != null && auth.token.admin == true",
-      ".indexOn": ["timestamp", "announcementId"],
+      ".indexOn": [
+        "timestamp",
+        "announcementId"
+      ],
       "$logId": {
         ".write": "auth != null && auth.token.admin == true && !data.exists() && newData.child('actorUid').val() == auth.uid",
-        ".validate": "newData.hasChildren(['announcementId', 'title', 'action', 'actorUid', 'actorEmail', 'timestamp']) && newData.numChildren() == 6",
+        ".validate": "newData.hasChildren(['announcementId', 'title', 'action', 'actorUid', 'actorEmail', 'timestamp'])",
         "announcementId": {
           ".validate": "newData.isString() && newData.val().length > 0"
         },
@@ -72,6 +124,59 @@
         },
         "timestamp": {
           ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "activityLogs": {
+      ".read": "true",
+      ".indexOn": [
+        "timestamp"
+      ],
+      "$logId": {
+        ".write": "auth != null && auth.token.admin == true",
+        ".validate": "newData.hasChildren(['type', 'message', 'timestamp', 'actor'])",
+        "type": {
+          ".validate": "newData.val() == 'announcement_created' || newData.val() == 'announcement_updated' || newData.val() == 'announcement_removed'"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "actor": {
+          ".validate": "newData.isString() && newData.val() == auth.token.email"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "alerts": {
+      ".read": "auth != null && auth.token.admin == true",
+      ".indexOn": [
+        "timestamp"
+      ],
+      "$alertId": {
+        ".write": "auth != null && auth.token.admin == true",
+        ".validate": "newData.hasChildren(['sensorId', 'type', 'timestamp'])",
+        "sensorId": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "sensorName": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "type": {
+          ".validate": "newData.val() == 'offline' || newData.val() == 'recovered'"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "$other": {
+          ".validate": "false"
         }
       }
     }

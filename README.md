@@ -90,6 +90,27 @@ Never assign admin or sensor claims from the app. Deploy [database.rules.json](.
 
 The web dashboard's readings schema does not include battery or solar telemetry, so those values remain unavailable for live readings. Sensor status is based on Firebase connection and whether a reading arrived within the last 60 seconds.
 
+## Seismic node (sensor) account
+
+The readings now come from the Orange Pi seismic node (`SIM/` folder). It signs in as its own Firebase user with the `sensor: true` claim. Create that user from a trusted PC, with a service-account key kept outside the repo:
+
+```powershell
+$env:GOOGLE_APPLICATION_CREDENTIALS = "C:\path\outside\repo\service-account.json"
+$env:FIREBASE_PROJECT_ID = "seismic-monitoring-system"
+npm --prefix tools/admin_bootstrap install
+npm --prefix tools/admin_bootstrap run bootstrap:sensor
+```
+
+The password is printed once; enter it on the node with `python3 -m uplink.main set-credentials`. About once a week, prune old readings (the node keeps the full record on its SD card):
+
+```powershell
+$env:FIREBASE_DATABASE_URL = "https://seismic-monitoring-system-default-rtdb.asia-southeast1.firebasedatabase.app"
+npm --prefix tools/admin_bootstrap run prune:readings -- --dry-run
+npm --prefix tools/admin_bootstrap run prune:readings
+```
+
+`database.rules.json` is the live rule set (published 2026-12-14). Test changes on the emulator and read [FIREBASE_CONTRACT.md](./FIREBASE_CONTRACT.md) before publishing.
+
 ## Run
 
 ```bash
