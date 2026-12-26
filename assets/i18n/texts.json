@@ -1,0 +1,915 @@
+{
+ "order": [
+  "guide",
+  "peis",
+  "pga",
+  "gal",
+  "seismograph",
+  "bandpass",
+  "alarm",
+  "event",
+  "peak",
+  "events",
+  "total",
+  "axes",
+  "trend",
+  "analytics",
+  "health"
+ ],
+ "felt": {
+  "en": [
+   "Almost nobody feels it. Only a few people who rest in a quiet place feel it.",
+   "A few people indoors feel it. Hanging objects swing a little.",
+   "Many people indoors feel it. It feels like a light truck that passes.",
+   "Most people indoors feel it. Dishes and windows rattle. Some people wake up.",
+   "Almost all people feel it. Some people are afraid. Small objects can fall.",
+   "Many people run outside. Heavy furniture moves. Weak buildings get small damage.",
+   "It is difficult to stand. Old or weak buildings get much damage.",
+   "People panic. Good buildings get damage. Landslides and cracks in the ground occur.",
+   "The shaking throws people to the ground. Many buildings fall down.",
+   "Almost all structures break. Very large landslides occur."
+  ],
+  "ceb": [
+   "Halos walay makabati. Pipila lang ka tawo nga nagpahulay sa hilom nga lugar.",
+   "Pipila ka tawo sulod sa balay ang makabati. Mouyog og gamay ang mga gibitay nga butang.",
+   "Daghang tawo sulod sa balay ang makabati. Morag naay gamay nga trak nga miagi.",
+   "Kadaghanan sa tawo sulod sa balay makabati. Mokalagkag ang mga plato ug bintana. Ang uban mamata.",
+   "Halos tanan makabati. Ang uban mahadlok. Mahulog ang gagmay nga butang.",
+   "Daghang tawo modagan pagawas. Molihok ang bug-at nga muebles. Gamay nga kadaot sa huyang nga building.",
+   "Lisod mobarog. Dakong kadaot sa daan o huyang nga building.",
+   "Mag-panic ang mga tawo. Madaot ang maayong mga building. Adunay landslide ug liki sa yuta.",
+   "Matumba ang mga tawo sa yuta. Daghang building ang mangalumpag.",
+   "Halos tanang istruktura maguba. Adunay dagkong landslide."
+  ],
+  "fil": [
+   "Halos walang nakakaramdam. Iilang taong nagpapahinga sa tahimik na lugar lang.",
+   "Ilang tao sa loob ng bahay ang nakakaramdam. Bahagyang umuuga ang mga nakasabit na bagay.",
+   "Maraming tao sa loob ng bahay ang nakakaramdam. Parang may dumaang maliit na trak.",
+   "Karamihan sa tao sa loob ng bahay ay nakakaramdam. Kumakalansing ang mga plato at bintana. Nagigising ang ilan.",
+   "Halos lahat ay nakakaramdam. Natatakot ang ilan. Nahuhulog ang maliliit na bagay.",
+   "Maraming tao ang tumatakbo palabas. Gumagalaw ang mabibigat na muwebles. Bahagyang nasisira ang mahihinang gusali.",
+   "Mahirap tumayo. Malaking sira sa luma o mahihinang gusali.",
+   "Nagpa-panic ang mga tao. Nasisira ang matitibay na gusali. May landslide at bitak sa lupa.",
+   "Natutumba ang mga tao sa lupa. Maraming gusali ang gumuguho.",
+   "Halos lahat ng istruktura ay nawawasak. May malalaking landslide."
+  ]
+ },
+ "terms": {
+  "en": {
+   "guide": {
+    "title": "How to use this app",
+    "short": "This app shows how strongly the ground shakes here, live.",
+    "body": [
+     "A sensor at this place measures the shaking of the ground every second.",
+     "The sensor sends its readings over the internet. This app shows a new reading about every 2 seconds.",
+     "Look at the coloured box at the top first. It tells you what happens now and what to do.",
+     "Green means calm. Yellow means strong shaking. Red means very strong shaking.",
+     "Push the (i) button next to a word to learn what it means."
+    ],
+    "tech": [
+     "The sensor is an ADXL355 3-axis MEMS accelerometer (500 samples/s, ±2 g), read over SPI by an Orange Pi One. Readings are stored on the node's SD card (SQLite) and, when internet is available, sent to Firebase for the web and mobile apps."
+    ],
+    "scale": false
+   },
+   "peis": {
+    "title": "Intensity (PEIS)",
+    "short": "Intensity tells how strong the shaking is at this place. A higher number means stronger shaking.",
+    "body": [
+     "PEIS means PHIVOLCS Earthquake Intensity Scale. PHIVOLCS means Philippine Institute of Volcanology and Seismology.",
+     "PEIS has 10 levels, from I to X. At level I, almost nobody feels it. At level X, almost all buildings fall.",
+     "On the news you hear the magnitude, for example 'magnitude 6'. Magnitude is the size of the earthquake at its source.",
+     "One earthquake has one magnitude. But the intensity is different at each place. It is usually stronger near the source.",
+     "This app shows the intensity HERE. The table below tells what people feel at each level."
+    ],
+    "tech": [
+     "PEIS is estimated from the band-limited PGA (0.1–25 Hz): PGA → MMI with Worden et al. (2012), the relation that USGS ShakeMap uses, then PEIS ≈ MMI (JICA–MMDA–PHIVOLCS 2004: PEIS VIII = MMI VIII–IX, IX = X–XI, X = XII). The estimate is ± about half a level.",
+     "Lower PGA limit of each level (gal): II 0.8 · III 2.9 · IV 12.9 · V 44.5 · VI 83 · VII 155 · VIII 288 · IX 1000 · X ≈ 3470."
+    ],
+    "scale": true
+   },
+   "pga": {
+    "title": "Ground acceleration (PGA)",
+    "short": "PGA tells how hard the ground pushes at the strongest moment of each second.",
+    "body": [
+     "A bigger number means stronger shaking.",
+     "The unit is gal. See 'gal' below.",
+     "When there is no earthquake, the number stays below 1 gal. This small value comes from the sensor itself."
+    ],
+    "example": "People start to feel shaking at about 3 gal (PEIS III). The alarm starts at about 13 gal (PEIS IV).",
+    "tech": [
+     "PGA = peak ground acceleration: the largest vector magnitude of the 0.1–25 Hz band-passed X/Y/Z acceleration in each 1-second window, × 100 (m/s² → gal). The filter removes gravity and drift. There is no PGA for the first 5 s after a restart, while the filter settles."
+    ],
+    "scale": false
+   },
+   "gal": {
+    "title": "gal (unit)",
+    "short": "gal is a unit for the strength of shaking.",
+    "body": [
+     "1 gal is a very small push. Gravity is about 978 gal.",
+     "So 10 gal is about 1 % of the pull of gravity."
+    ],
+    "tech": [
+     "1 gal = 1 cm/s² = 0.01 m/s². The name comes from Galileo Galilei."
+    ],
+    "scale": false
+   },
+   "seismograph": {
+    "title": "Live seismograph",
+    "short": "The seismograph is a line that moves when the ground shakes.",
+    "body": [
+     "A flat line means calm. Tall spikes mean shaking.",
+     "'Show' changes the lines. 'Combined' shows all directions together. 'All 3' shows X, Y and Z. 'Z only' shows up-and-down shaking.",
+     "'Time window' changes how many minutes you see.",
+     "Drag the picture sideways to look back. Pinch to zoom in or out.",
+     "Tap a point to read its time and value. Double-tap, or push 'Back to live', to see the newest shaking.",
+     "The line becomes yellow at PEIS IV–V and red at PEIS VI or more."
+    ],
+    "tech": [
+     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour)."
+    ],
+    "scale": false
+   },
+   "bandpass": {
+    "title": "0.1–25 Hz filter",
+    "short": "The filter keeps earthquake shaking and removes other vibration.",
+    "body": [
+     "Hz (hertz) means vibrations per second.",
+     "The earthquake shaking that people feel is mostly between 0.1 and 25 vibrations per second.",
+     "The filter removes slower and faster vibration, for example from fans and motors. Then these do not look like an earthquake."
+    ],
+    "tech": [
+     "Biquad band-pass 0.1–25 Hz on the 500 Hz samples, before PGA, the seismograph and detection (detection also high-passes at 0.5 Hz). The low cut removes gravity (DC)."
+    ],
+    "scale": false
+   },
+   "alarm": {
+    "title": "Earthquake alarm",
+    "short": "The app warns you with a sound when the shaking is strong.",
+    "body": [
+     "The alarm starts at PEIS IV, when 2 readings in a row reach it. That is about 4 seconds of shaking.",
+     "One knock on the sensor does not start the alarm.",
+     "At PEIS III, a small quiet message 'Shaking felt' shows. There is no sound.",
+     "The app sounds the alarm by itself while it is open. Keep the sound of your phone on.",
+     "When the alarm sounds: DROP, COVER and HOLD ON. Stay away from windows and heavy objects.",
+     "When the shaking stops, go calmly to an open area."
+    ],
+    "figure": "cover",
+    "steps": [
+     [
+      "DROP",
+      "Go down on your hands and knees."
+     ],
+     [
+      "COVER",
+      "Go under a strong table. Protect your head."
+     ],
+     [
+      "HOLD ON",
+      "Hold the table leg until the shaking stops."
+     ]
+    ],
+    "tech": [
+     "Rule: the 2 newest Firebase readings, from consecutive 2-s windows (≤ 4.5 s apart), both ≥ PEIS IV (≥ 12.9 gal), checked only for new readings ≤ 30 s old. The node's own dashboard uses 2 of the last 3 one-second readings. The alarm closes 60 s after the last qualifying reading; 'I'm safe' closes it until a higher level or 2 minutes later.",
+     "The app must be open (or still running in the background). A fully closed app gets no alarm: that would need push messages (Firebase Cloud Messaging + Cloud Functions)."
+    ],
+    "scale": false
+   },
+   "event": {
+    "title": "Event (detected earthquake)",
+    "short": "An event is shaking that continues long enough to look like an earthquake.",
+    "body": [
+     "The sensor compares the shaking now with the usual shaking.",
+     "When the shaking stays strong for 3 seconds or more, the sensor saves an event.",
+     "The sensor does not save short knocks, for example when a person hits the sensor.",
+     "The Event Log shows when each event started, its intensity and how long it continued."
+    ],
+    "tech": [
+     "Trigger: recursive STA/LTA (1 s / 30 s) on the 0.5–25 Hz signal energy; on at ≥ 4, off at < 1.5, LTA frozen during a trigger. Confirmed when ≥ 3 consecutive seconds have a median |a| ≥ max(level, 0.3 × strongest second's median) and the peak ≥ 0.5 gal.",
+     "'Waveform (CSV)' downloads the 500 samples/s record from 30 s before to 60 s after the event."
+    ],
+    "scale": false
+   },
+   "peak": {
+    "title": "Strongest event",
+    "short": "The strongest earthquake that the sensor detected and recorded.",
+    "body": [
+     "It shows the intensity, the PGA and the date of that earthquake.",
+     "Only shaking that the node confirms as an earthquake counts. A short knock on the sensor does not count.",
+     "All the earthquakes are in the Event Log."
+    ],
+    "tech": [
+     "Highest-PGA event among the events in Firebase /events (STA/LTA trigger confirmed by ≥ 3 s of sustained shaking on the node). Single-second spikes such as knocks are not events."
+    ],
+    "scale": false
+   },
+   "events": {
+    "title": "Total events / Last event",
+    "short": "How many events the sensor saved, and when the newest one started.",
+    "body": [
+     "See 'Event' for what an event is."
+    ],
+    "tech": [
+     "Records in Firebase /events, one per event detected by the node (kept forever on the node)."
+    ],
+    "scale": false
+   },
+   "total": {
+    "title": "Total acceleration",
+    "short": "All the push that the sensor feels, gravity included. When the sensor is still, it is about 9.78.",
+    "body": [
+     "This is NOT the magnitude of the earthquake.",
+     "The online web and mobile apps use this number for their WEAK, MODERATE and STRONG labels."
+    ],
+    "tech": [
+     "|a| = √(x² + y² + z²) in m/s², the peak of each second, gravity included. App labels: < 10.5 WEAK, 10.5 to < 12 MODERATE, ≥ 12 STRONG. Local gravity: 9.781 m/s² (GRS80 at 6.96° N)."
+    ],
+    "scale": false
+   },
+   "axes": {
+    "title": "Directions X, Y and Z",
+    "short": "The sensor measures shaking in three directions at the same time.",
+    "body": [
+     "X and Y are the two sideways directions. Z is up and down.",
+     "When the sensor is still, Z shows about 9.78. This is the pull of gravity. X and Y stay near 0.",
+     "The unit is m/s² (metres per second squared). 1 m/s² is 100 gal."
+    ],
+    "tech": [
+     "Calibrated X/Y/Z (six-position calibration) at the strongest sample of each 2-s window, gravity included."
+    ],
+    "scale": false
+   },
+   "trend": {
+    "title": "Activity overview",
+    "short": "This chart shows how many events occurred in each day, week or month.",
+    "body": [
+     "Push 'Day', 'Week' or 'Monthly' to change the period.",
+     "An empty chart is good news. It means that no events occurred."
+    ],
+    "tech": [
+     "Counts the STA/LTA-confirmed events from /api/events, grouped by start time."
+    ],
+    "scale": false
+   },
+   "analytics": {
+    "title": "Analytics summary",
+    "short": "Simple numbers about the recent readings and events.",
+    "body": [
+     "Average, Peak and Lowest PGA come from the readings on this app.",
+     "Daily Event Count and Events Per Hour count the events.",
+     "Most Frequent Intensity is the intensity that occurs most often among the events."
+    ],
+    "tech": [
+     "PGA statistics over the loaded readings (up to 500, one per 2 s); event counts over Firebase /events (the newest 200)."
+    ],
+    "scale": false
+   },
+   "health": {
+    "title": "Connection (LIVE / OFFLINE)",
+    "short": "This tells if the app gets new readings.",
+    "body": [
+     "LIVE or ONLINE: a new reading came from the sensor in the last minute.",
+     "OFFLINE: no new reading for more than 60 seconds. The sensor can be offline, or your phone lost the internet.",
+     "The app tries again automatically."
+    ],
+    "tech": [
+     "OFFLINE when Firebase is not connected, or the newest reading in /readings is more than 60 s old (or in the future) by the server's clock. Checked every 5 s."
+    ],
+    "scale": false
+   }
+  },
+  "ceb": {
+   "guide": {
+    "title": "Unsaon paggamit niini nga app",
+    "short": "Kini nga app nagpakita kung unsa kakusog ang pag-uyog sa yuta dinhi, karon dayon.",
+    "body": [
+     "Usa ka sensor dinhi nga lugar nagsukod sa pag-uyog sa yuta matag segundo.",
+     "Ipadala sa sensor ang mga reading pinaagi sa internet. Magpakita kini nga app og bag-ong reading matag 2 ka segundo.",
+     "Tan-awa una ang kolor nga kahon sa ibabaw. Kini nagsulti kung unsa ang nahitabo karon ug unsa ang buhaton.",
+     "Berde: kalma. Dalag: kusog nga pag-uyog. Pula: kusog kaayo nga pag-uyog.",
+     "Pindota ang (i) nga button tupad sa usa ka pulong aron masayran ang kahulogan niini."
+    ],
+    "tech": [
+     "The sensor is an ADXL355 3-axis MEMS accelerometer (500 samples/s, ±2 g), read over SPI by an Orange Pi One. Readings are stored on the node's SD card (SQLite) and, when internet is available, sent to Firebase for the web and mobile apps."
+    ],
+    "scale": false
+   },
+   "peis": {
+    "title": "Intensity (PEIS)",
+    "short": "Ang intensity nagsulti kung unsa kakusog ang pag-uyog dinhi nga lugar. Mas taas nga numero, mas kusog nga pag-uyog.",
+    "body": [
+     "Ang PEIS nagpasabot og PHIVOLCS Earthquake Intensity Scale. Ang PHIVOLCS nagpasabot og Philippine Institute of Volcanology and Seismology.",
+     "Ang PEIS adunay 10 ka lebel, gikan sa I hangtod X. Sa lebel I, halos walay makabati. Sa lebel X, halos tanang building mangatumba.",
+     "Sa balita, madungog nimo ang magnitude, pananglitan 'magnitude 6'. Ang magnitude mao ang gidak-on sa linog sa gigikanan niini.",
+     "Ang usa ka linog adunay usa ra ka magnitude. Apan lahi-lahi ang intensity sa matag lugar. Kasagaran mas kusog kini duol sa gigikanan.",
+     "Kini nga app nagpakita sa intensity DINHI. Ang talaan sa ubos nagsulti kung unsa ang mabati sa mga tawo sa matag lebel."
+    ],
+    "tech": [
+     "PEIS is estimated from the band-limited PGA (0.1–25 Hz): PGA → MMI with Worden et al. (2012), the relation that USGS ShakeMap uses, then PEIS ≈ MMI (JICA–MMDA–PHIVOLCS 2004: PEIS VIII = MMI VIII–IX, IX = X–XI, X = XII). The estimate is ± about half a level.",
+     "Lower PGA limit of each level (gal): II 0.8 · III 2.9 · IV 12.9 · V 44.5 · VI 83 · VII 155 · VIII 288 · IX 1000 · X ≈ 3470."
+    ],
+    "scale": true
+   },
+   "pga": {
+    "title": "Ground acceleration (PGA)",
+    "short": "Ang PGA nagsulti kung unsa kakusog ang tulod sa yuta sa pinakakusog nga higayon sa matag segundo.",
+    "body": [
+     "Mas dako nga numero, mas kusog nga pag-uyog.",
+     "Ang yunit kay gal. Tan-awa ang 'gal' sa ubos.",
+     "Kung walay linog, ang numero magpabilin ubos sa 1 gal. Kining gamay nga kantidad gikan sa sensor mismo."
+    ],
+    "example": "Magsugod mabati sa mga tawo ang pag-uyog sa mga 3 gal (PEIS III). Magsugod ang alarma sa mga 13 gal (PEIS IV).",
+    "tech": [
+     "PGA = peak ground acceleration: the largest vector magnitude of the 0.1–25 Hz band-passed X/Y/Z acceleration in each 1-second window, × 100 (m/s² → gal). The filter removes gravity and drift. There is no PGA for the first 5 s after a restart, while the filter settles."
+    ],
+    "scale": false
+   },
+   "gal": {
+    "title": "gal (yunit)",
+    "short": "Ang gal usa ka yunit sa kakusog sa pag-uyog.",
+    "body": [
+     "Ang 1 gal gamay kaayo nga tulod. Ang gravity mga 978 gal.",
+     "Busa ang 10 gal mga 1 % sa bira sa gravity."
+    ],
+    "tech": [
+     "1 gal = 1 cm/s² = 0.01 m/s². The name comes from Galileo Galilei."
+    ],
+    "scale": false
+   },
+   "seismograph": {
+    "title": "Live seismograph",
+    "short": "Ang seismograph usa ka linya nga molihok kung mouyog ang yuta.",
+    "body": [
+     "Ang patag nga linya nagpasabot nga kalma. Ang tag-as nga mga tumoy nagpasabot og pag-uyog.",
+     "Ang 'Show' mag-usab sa mga linya. Ang 'Combined' nagpakita sa tanang direksyon. Ang 'All 3' nagpakita sa X, Y ug Z. Ang 'Z only' nagpakita sa pag-uyog pataas ug paubos.",
+     "Ang 'Time window' mag-usab kung pila ka minuto ang makita nimo.",
+     "Iguyod patagilid ang hulagway aron tan-awon ang nangagi. Pinch aron mo-zoom.",
+     "Hikapa ang usa ka punto aron makita ang oras ug kantidad. Hikapa kaduha, o pindota ang 'Back to live', para sa pinakabag-o.",
+     "Mahimong dalag ang linya sa PEIS IV–V ug pula sa PEIS VI o labaw pa."
+    ],
+    "tech": [
+     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour)."
+    ],
+    "scale": false
+   },
+   "bandpass": {
+    "title": "0.1–25 Hz nga filter",
+    "short": "Ang filter nagtipig sa pag-uyog sa linog ug nagtangtang sa ubang mga kurog.",
+    "body": [
+     "Ang Hz (hertz) nagpasabot og kurog matag segundo.",
+     "Ang pag-uyog sa linog nga mabati sa tawo kasagaran tali sa 0.1 ug 25 ka kurog matag segundo.",
+     "Gitangtang sa filter ang mas hinay ug mas paspas nga kurog, pananglitan gikan sa bentilador ug makina. Busa dili kini mahisama sa linog."
+    ],
+    "tech": [
+     "Biquad band-pass 0.1–25 Hz on the 500 Hz samples, before PGA, the seismograph and detection (detection also high-passes at 0.5 Hz). The low cut removes gravity (DC)."
+    ],
+    "scale": false
+   },
+   "alarm": {
+    "title": "Alarma sa linog",
+    "short": "Pahibaw-on ka niini nga app pinaagi sa tingog kung kusog ang pag-uyog.",
+    "body": [
+     "Magsugod ang alarma sa PEIS IV, kung 2 ka sunod-sunod nga reading ang moabot niini. Mga 4 ka segundo kini sa pag-uyog.",
+     "Ang usa ka tuktok sa sensor dili makapasugod sa alarma.",
+     "Sa PEIS III, mogawas ang gamay nga mensahe nga 'Gibati ang pag-uyog'. Walay tingog.",
+     "Mopatunog ang app og alarma sa kaugalingon samtang abri kini. Ayaw palonga ang tingog sa imong cellphone.",
+     "Kung motunog ang alarma: DROP, COVER and HOLD ON. Yukbo, tago ilalom sa lig-on nga lamesa, ug kupti kini.",
+     "Paglayo sa mga bintana ug bug-at nga butang. Kung mohunong na ang pag-uyog, hinay-hinay nga adto sa bukas nga lugar."
+    ],
+    "figure": "cover",
+    "steps": [
+     [
+      "DROP",
+      "Luhod ug itukod ang imong mga kamot sa salog."
+     ],
+     [
+      "COVER",
+      "Sulod ilalom sa lig-on nga lamesa. Panalipdi ang imong ulo."
+     ],
+     [
+      "HOLD ON",
+      "Kupti ang tiil sa lamesa hangtod mohunong ang pag-uyog."
+     ]
+    ],
+    "tech": [
+     "Rule: the 2 newest Firebase readings, from consecutive 2-s windows (≤ 4.5 s apart), both ≥ PEIS IV (≥ 12.9 gal), checked only for new readings ≤ 30 s old. The node's own dashboard uses 2 of the last 3 one-second readings. The alarm closes 60 s after the last qualifying reading; 'I'm safe' closes it until a higher level or 2 minutes later.",
+     "The app must be open (or still running in the background). A fully closed app gets no alarm: that would need push messages (Firebase Cloud Messaging + Cloud Functions)."
+    ],
+    "scale": false
+   },
+   "event": {
+    "title": "Event (nakit-an nga linog)",
+    "short": "Ang event mao ang pag-uyog nga nagpadayon og igo nga gidugayon aron mahisama sa linog.",
+    "body": [
+     "Gikumpara sa sensor ang pag-uyog karon ug ang naandan nga pag-uyog.",
+     "Kung magpabilin nga kusog ang pag-uyog sulod sa 3 ka segundo o labaw pa, magtipig ang sensor og event.",
+     "Dili tipigan sa sensor ang mubo nga mga tuktok, pananglitan kung adunay tawo nga mopukpok sa sensor.",
+     "Ang Event Log nagpakita kung kanus-a nagsugod ang matag event, ang intensity niini ug kung unsa kini kadugay."
+    ],
+    "tech": [
+     "Trigger: recursive STA/LTA (1 s / 30 s) on the 0.5–25 Hz signal energy; on at ≥ 4, off at < 1.5, LTA frozen during a trigger. Confirmed when ≥ 3 consecutive seconds have a median |a| ≥ max(level, 0.3 × strongest second's median) and the peak ≥ 0.5 gal.",
+     "'Waveform (CSV)' downloads the 500 samples/s record from 30 s before to 60 s after the event."
+    ],
+    "scale": false
+   },
+   "peak": {
+    "title": "Pinakakusog nga linog",
+    "short": "Ang pinakakusog nga linog nga nakita ug natala sa sensor.",
+    "body": [
+     "Gipakita niini ang intensity, ang PGA ug ang petsa sa maong linog.",
+     "Ang pag-uyog lamang nga gikumpirma sa node isip linog ang maihap. Dili maihap ang mubo nga pagpukpok sa sensor.",
+     "Ang tanang linog anaa sa Event Log."
+    ],
+    "tech": [
+     "Highest-PGA event among the events in Firebase /events (STA/LTA trigger confirmed by ≥ 3 s of sustained shaking on the node). Single-second spikes such as knocks are not events."
+    ],
+    "scale": false
+   },
+   "events": {
+    "title": "Total events / Last event",
+    "short": "How many events the sensor saved, and when the newest one started.",
+    "body": [
+     "See 'Event' for what an event is."
+    ],
+    "tech": [
+     "Records in Firebase /events, one per event detected by the node (kept forever on the node)."
+    ],
+    "scale": false
+   },
+   "total": {
+    "title": "Total acceleration",
+    "short": "Ang tanang tulod nga mabati sa sensor, apil ang gravity. Kung hilom ang sensor, mga 9.78 kini.",
+    "body": [
+     "DILI kini ang magnitude sa linog.",
+     "Ang online nga web ug mobile app naggamit niini nga numero para sa ilang WEAK, MODERATE ug STRONG nga label."
+    ],
+    "tech": [
+     "|a| = √(x² + y² + z²) in m/s², the peak of each second, gravity included. App labels: < 10.5 WEAK, 10.5 to < 12 MODERATE, ≥ 12 STRONG. Local gravity: 9.781 m/s² (GRS80 at 6.96° N)."
+    ],
+    "scale": false
+   },
+   "axes": {
+    "title": "Direksyon X, Y ug Z",
+    "short": "Ang sensor nagsukod sa pag-uyog sa tulo ka direksyon dungan.",
+    "body": [
+     "Ang X ug Y mao ang duha ka direksyon sa kilid. Ang Z mao ang pataas ug paubos.",
+     "Kung hilom ang sensor, ang Z nagpakita og mga 9.78. Kini ang bira sa gravity. Ang X ug Y magpabilin duol sa 0.",
+     "Ang yunit kay m/s² (metro matag segundo squared). Ang 1 m/s² katumbas sa 100 gal."
+    ],
+    "tech": [
+     "Calibrated X/Y/Z (six-position calibration) at the strongest sample of each 2-s window, gravity included."
+    ],
+    "scale": false
+   },
+   "trend": {
+    "title": "Activity overview",
+    "short": "Kini nga chart nagpakita kung pila ka event ang nahitabo matag adlaw, semana o bulan.",
+    "body": [
+     "Pindota ang 'Day', 'Week' o 'Monthly' aron usbon ang panahon.",
+     "Maayong balita ang walay sulod nga chart. Nagpasabot kini nga walay event nga nahitabo."
+    ],
+    "tech": [
+     "Counts the STA/LTA-confirmed events from /api/events, grouped by start time."
+    ],
+    "scale": false
+   },
+   "analytics": {
+    "title": "Analytics summary",
+    "short": "Yano nga mga numero bahin sa bag-o nga mga reading ug event.",
+    "body": [
+     "Ang Average, Peak ug Lowest PGA gikan sa mga reading niini nga app.",
+     "Ang Daily Event Count ug Events Per Hour nag-ihap sa mga event.",
+     "Ang Most Frequent Intensity mao ang intensity nga pinakakanunay sa mga event."
+    ],
+    "tech": [
+     "PGA statistics over the loaded readings (up to 500, one per 2 s); event counts over Firebase /events (the newest 200)."
+    ],
+    "scale": false
+   },
+   "health": {
+    "title": "Koneksyon (LIVE / OFFLINE)",
+    "short": "Kini nagsulti kung nakadawat ba ang app og bag-ong mga reading.",
+    "body": [
+     "LIVE o ONLINE: adunay bag-ong reading gikan sa sensor sulod sa miaging minuto.",
+     "OFFLINE: walay bag-ong reading sulod sa kapin 60 ka segundo. Basin offline ang sensor, o nawad-an og internet ang imong cellphone.",
+     "Mosulay pag-usab ang app sa kaugalingon."
+    ],
+    "tech": [
+     "OFFLINE when Firebase is not connected, or the newest reading in /readings is more than 60 s old (or in the future) by the server's clock. Checked every 5 s."
+    ],
+    "scale": false
+   }
+  },
+  "fil": {
+   "guide": {
+    "title": "Paano gamitin ang app na ito",
+    "short": "Ipinapakita ng app na ito kung gaano kalakas ang pagyanig ng lupa dito, ngayon mismo.",
+    "body": [
+     "May sensor sa lugar na ito na sumusukat sa pagyanig ng lupa bawat segundo.",
+     "Ipinapadala ng sensor ang mga reading sa internet. Nagpapakita ang app na ito ng bagong reading bawat 2 segundo.",
+     "Tingnan muna ang may kulay na kahon sa itaas. Sinasabi nito kung ano ang nangyayari ngayon at kung ano ang dapat gawin.",
+     "Berde: kalmado. Dilaw: malakas na pagyanig. Pula: napakalakas na pagyanig.",
+     "Pindutin ang (i) na button sa tabi ng isang salita para malaman ang kahulugan nito."
+    ],
+    "tech": [
+     "The sensor is an ADXL355 3-axis MEMS accelerometer (500 samples/s, ±2 g), read over SPI by an Orange Pi One. Readings are stored on the node's SD card (SQLite) and, when internet is available, sent to Firebase for the web and mobile apps."
+    ],
+    "scale": false
+   },
+   "peis": {
+    "title": "Intensity (PEIS)",
+    "short": "Sinasabi ng intensity kung gaano kalakas ang pagyanig sa lugar na ito. Mas mataas na numero, mas malakas na pagyanig.",
+    "body": [
+     "Ang PEIS ay PHIVOLCS Earthquake Intensity Scale. Ang PHIVOLCS ay Philippine Institute of Volcanology and Seismology.",
+     "May 10 antas ang PEIS, mula I hanggang X. Sa antas I, halos walang nakakaramdam. Sa antas X, halos lahat ng gusali ay gumuguho.",
+     "Sa balita, naririnig mo ang magnitude, halimbawa 'magnitude 6'. Ang magnitude ay ang laki ng lindol sa pinagmulan nito.",
+     "Iisa lang ang magnitude ng isang lindol. Pero iba-iba ang intensity sa bawat lugar. Kadalasan mas malakas ito malapit sa pinagmulan.",
+     "Ipinapakita ng app na ito ang intensity DITO. Sinasabi ng talaan sa ibaba kung ano ang nararamdaman ng mga tao sa bawat antas."
+    ],
+    "tech": [
+     "PEIS is estimated from the band-limited PGA (0.1–25 Hz): PGA → MMI with Worden et al. (2012), the relation that USGS ShakeMap uses, then PEIS ≈ MMI (JICA–MMDA–PHIVOLCS 2004: PEIS VIII = MMI VIII–IX, IX = X–XI, X = XII). The estimate is ± about half a level.",
+     "Lower PGA limit of each level (gal): II 0.8 · III 2.9 · IV 12.9 · V 44.5 · VI 83 · VII 155 · VIII 288 · IX 1000 · X ≈ 3470."
+    ],
+    "scale": true
+   },
+   "pga": {
+    "title": "Ground acceleration (PGA)",
+    "short": "Sinasabi ng PGA kung gaano kalakas ang tulak ng lupa sa pinakamalakas na sandali ng bawat segundo.",
+    "body": [
+     "Mas malaking numero, mas malakas na pagyanig.",
+     "Ang yunit ay gal. Tingnan ang 'gal' sa ibaba.",
+     "Kapag walang lindol, nananatili ang numero sa ilalim ng 1 gal. Galing sa sensor mismo ang maliit na halagang ito."
+    ],
+    "example": "Nagsisimulang maramdaman ng mga tao ang pagyanig sa mga 3 gal (PEIS III). Nagsisimula ang alarma sa mga 13 gal (PEIS IV).",
+    "tech": [
+     "PGA = peak ground acceleration: the largest vector magnitude of the 0.1–25 Hz band-passed X/Y/Z acceleration in each 1-second window, × 100 (m/s² → gal). The filter removes gravity and drift. There is no PGA for the first 5 s after a restart, while the filter settles."
+    ],
+    "scale": false
+   },
+   "gal": {
+    "title": "gal (yunit)",
+    "short": "Ang gal ay yunit ng lakas ng pagyanig.",
+    "body": [
+     "Napakaliit na tulak ang 1 gal. Ang gravity ay mga 978 gal.",
+     "Kaya ang 10 gal ay mga 1 % ng hila ng gravity."
+    ],
+    "tech": [
+     "1 gal = 1 cm/s² = 0.01 m/s². The name comes from Galileo Galilei."
+    ],
+    "scale": false
+   },
+   "seismograph": {
+    "title": "Live seismograph",
+    "short": "Ang seismograph ay linyang gumagalaw kapag yumayanig ang lupa.",
+    "body": [
+     "Ang patag na linya ay nangangahulugang kalmado. Ang matataas na tulis ay nangangahulugang may pagyanig.",
+     "Binabago ng 'Show' ang mga linya. Ipinapakita ng 'Combined' ang lahat ng direksyon. Ipinapakita ng 'All 3' ang X, Y at Z. Ipinapakita ng 'Z only' ang pagyanig pataas at pababa.",
+     "Binabago ng 'Time window' kung ilang minuto ang nakikita mo.",
+     "I-drag nang patagilid ang larawan para makita ang nakaraan. I-pinch para mag-zoom.",
+     "Pindutin ang isang punto para makita ang oras at halaga. Pindutin nang dalawang beses, o ang 'Back to live', para sa pinakabago.",
+     "Nagiging dilaw ang linya sa PEIS IV–V at pula sa PEIS VI pataas."
+    ],
+    "tech": [
+     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour)."
+    ],
+    "scale": false
+   },
+   "bandpass": {
+    "title": "0.1–25 Hz na filter",
+    "short": "Pinapanatili ng filter ang pagyanig ng lindol at inaalis ang ibang panginginig.",
+    "body": [
+     "Ang Hz (hertz) ay nangangahulugang panginginig bawat segundo.",
+     "Ang pagyanig ng lindol na nararamdaman ng tao ay kadalasang nasa pagitan ng 0.1 at 25 na panginginig bawat segundo.",
+     "Inaalis ng filter ang mas mabagal at mas mabilis na panginginig, halimbawa mula sa bentilador at makina. Kaya hindi ito nagmumukhang lindol."
+    ],
+    "tech": [
+     "Biquad band-pass 0.1–25 Hz on the 500 Hz samples, before PGA, the seismograph and detection (detection also high-passes at 0.5 Hz). The low cut removes gravity (DC)."
+    ],
+    "scale": false
+   },
+   "alarm": {
+    "title": "Alarma sa lindol",
+    "short": "Binabalaan ka ng app na ito gamit ang tunog kapag malakas ang pagyanig.",
+    "body": [
+     "Nagsisimula ang alarma sa PEIS IV, kapag 2 magkasunod na reading ang umabot dito. Mga 4 na segundo ito ng pagyanig.",
+     "Hindi nagsisimula ang alarma sa isang katok lang sa sensor.",
+     "Sa PEIS III, lumalabas ang maliit na mensaheng 'Naramdaman ang pagyanig'. Walang tunog.",
+     "Kusang nagpapatunog ng alarma ang app habang bukas ito. Huwag patayin ang tunog ng iyong cellphone.",
+     "Kapag tumunog ang alarma: DROP, COVER and HOLD ON. Yumuko, magtago sa ilalim ng matibay na mesa, at kumapit dito.",
+     "Lumayo sa mga bintana at mabibigat na bagay. Kapag tumigil na ang pagyanig, mahinahong pumunta sa bukas na lugar."
+    ],
+    "figure": "cover",
+    "steps": [
+     [
+      "DROP",
+      "Lumuhod at itukod ang iyong mga kamay sa sahig."
+     ],
+     [
+      "COVER",
+      "Pumasok sa ilalim ng matibay na mesa. Protektahan ang iyong ulo."
+     ],
+     [
+      "HOLD ON",
+      "Hawakan ang paa ng mesa hanggang tumigil ang pagyanig."
+     ]
+    ],
+    "tech": [
+     "Rule: the 2 newest Firebase readings, from consecutive 2-s windows (≤ 4.5 s apart), both ≥ PEIS IV (≥ 12.9 gal), checked only for new readings ≤ 30 s old. The node's own dashboard uses 2 of the last 3 one-second readings. The alarm closes 60 s after the last qualifying reading; 'I'm safe' closes it until a higher level or 2 minutes later.",
+     "The app must be open (or still running in the background). A fully closed app gets no alarm: that would need push messages (Firebase Cloud Messaging + Cloud Functions)."
+    ],
+    "scale": false
+   },
+   "event": {
+    "title": "Event (natukoy na lindol)",
+    "short": "Ang event ay pagyanig na tumagal nang sapat para magmukhang lindol.",
+    "body": [
+     "Ikinukumpara ng sensor ang pagyanig ngayon sa karaniwang pagyanig.",
+     "Kapag nanatiling malakas ang pagyanig nang 3 segundo o higit pa, nagse-save ang sensor ng event.",
+     "Hindi sine-save ng sensor ang maiikling katok, halimbawa kapag may taong pumalo sa sensor.",
+     "Ipinapakita ng Event Log kung kailan nagsimula ang bawat event, ang intensity nito at kung gaano ito katagal."
+    ],
+    "tech": [
+     "Trigger: recursive STA/LTA (1 s / 30 s) on the 0.5–25 Hz signal energy; on at ≥ 4, off at < 1.5, LTA frozen during a trigger. Confirmed when ≥ 3 consecutive seconds have a median |a| ≥ max(level, 0.3 × strongest second's median) and the peak ≥ 0.5 gal.",
+     "'Waveform (CSV)' downloads the 500 samples/s record from 30 s before to 60 s after the event."
+    ],
+    "scale": false
+   },
+   "peak": {
+    "title": "Pinakamalakas na lindol",
+    "short": "Ang pinakamalakas na lindol na natukoy at naitala ng sensor.",
+    "body": [
+     "Ipinapakita nito ang intensity, ang PGA at ang petsa ng lindol na iyon.",
+     "Ang pagyanig lang na kinumpirma ng node bilang lindol ang kasama. Hindi kasama ang maikling pagpalo sa sensor.",
+     "Nasa Event Log ang lahat ng lindol."
+    ],
+    "tech": [
+     "Highest-PGA event among the events in Firebase /events (STA/LTA trigger confirmed by ≥ 3 s of sustained shaking on the node). Single-second spikes such as knocks are not events."
+    ],
+    "scale": false
+   },
+   "events": {
+    "title": "Total events / Last event",
+    "short": "How many events the sensor saved, and when the newest one started.",
+    "body": [
+     "See 'Event' for what an event is."
+    ],
+    "tech": [
+     "Records in Firebase /events, one per event detected by the node (kept forever on the node)."
+    ],
+    "scale": false
+   },
+   "total": {
+    "title": "Total acceleration",
+    "short": "Lahat ng tulak na nararamdaman ng sensor, kasama ang gravity. Kapag hindi gumagalaw ang sensor, mga 9.78 ito.",
+    "body": [
+     "HINDI ito ang magnitude ng lindol.",
+     "Ginagamit ng online na web at mobile app ang numerong ito para sa kanilang WEAK, MODERATE at STRONG na label."
+    ],
+    "tech": [
+     "|a| = √(x² + y² + z²) in m/s², the peak of each second, gravity included. App labels: < 10.5 WEAK, 10.5 to < 12 MODERATE, ≥ 12 STRONG. Local gravity: 9.781 m/s² (GRS80 at 6.96° N)."
+    ],
+    "scale": false
+   },
+   "axes": {
+    "title": "Direksyon X, Y at Z",
+    "short": "Sinusukat ng sensor ang pagyanig sa tatlong direksyon nang sabay.",
+    "body": [
+     "Ang X at Y ay ang dalawang direksyon patagilid. Ang Z ay pataas at pababa.",
+     "Kapag hindi gumagalaw ang sensor, nagpapakita ang Z ng mga 9.78. Ito ang hila ng gravity. Nananatili ang X at Y malapit sa 0.",
+     "Ang yunit ay m/s² (metro bawat segundo squared). Ang 1 m/s² ay katumbas ng 100 gal."
+    ],
+    "tech": [
+     "Calibrated X/Y/Z (six-position calibration) at the strongest sample of each 2-s window, gravity included."
+    ],
+    "scale": false
+   },
+   "trend": {
+    "title": "Activity overview",
+    "short": "Ipinapakita ng chart na ito kung ilang event ang nangyari bawat araw, linggo o buwan.",
+    "body": [
+     "Pindutin ang 'Day', 'Week' o 'Monthly' para baguhin ang panahon.",
+     "Magandang balita ang walang laman na chart. Ibig sabihin, walang event na nangyari."
+    ],
+    "tech": [
+     "Counts the STA/LTA-confirmed events from /api/events, grouped by start time."
+    ],
+    "scale": false
+   },
+   "analytics": {
+    "title": "Analytics summary",
+    "short": "Mga simpleng numero tungkol sa mga bagong reading at event.",
+    "body": [
+     "Galing sa mga reading sa app na ito ang Average, Peak at Lowest PGA.",
+     "Binibilang ng Daily Event Count at Events Per Hour ang mga event.",
+     "Ang Most Frequent Intensity ay ang intensity na pinakamadalas sa mga event."
+    ],
+    "tech": [
+     "PGA statistics over the loaded readings (up to 500, one per 2 s); event counts over Firebase /events (the newest 200)."
+    ],
+    "scale": false
+   },
+   "health": {
+    "title": "Koneksyon (LIVE / OFFLINE)",
+    "short": "Sinasabi nito kung nakakatanggap ang app ng mga bagong reading.",
+    "body": [
+     "LIVE o ONLINE: may bagong reading mula sa sensor sa huling minuto.",
+     "OFFLINE: walang bagong reading nang higit 60 segundo. Maaaring offline ang sensor, o nawalan ng internet ang iyong cellphone.",
+     "Kusang susubok ulit ang app."
+    ],
+    "tech": [
+     "OFFLINE when Firebase is not connected, or the newest reading in /readings is more than 60 s old (or in the future) by the server's clock. Checked every 5 s."
+    ],
+    "scale": false
+   }
+  }
+ },
+ "dict": {
+  "en": {
+   "hero.loading.title": "Connecting to the sensor…",
+   "hero.loading.text": "Please wait a moment.",
+   "hero.offline.title": "Waiting for the sensor",
+   "hero.offline.text": "No new readings now. The app tries again automatically. Make sure that your phone still has internet.",
+   "hero.calm.title": "All calm",
+   "hero.calm.text": "People cannot feel any shaking now. You do not need to do anything.",
+   "hero.light.title": "Light shaking felt",
+   "hero.light.text": "Weak shaking, like a truck that passes. Be alert. You do not need to do anything.",
+   "hero.alert.title": "Earthquake shaking!",
+   "hero.alert.text": "DROP, COVER and HOLD ON. Stay away from windows, shelves and heavy objects.",
+   "hero.danger.title": "Strong earthquake shaking!",
+   "hero.danger.text": "DROP, COVER and HOLD ON. When the shaking stops, go calmly to an open area.",
+   "hero.noReading": "No live reading",
+   "notice.felt": "Shaking felt",
+   "lead": "Live readings of ground shaking from the sensor in Banaybanay, Davao Oriental. Push (i) next to an item to learn what it means.",
+   "help": "Help & terms",
+   "hero.kicker": "Right now",
+   "trace.hint": "Drag to look back · Pinch to zoom · Tap for values · Double-tap for live",
+   "gate.title": "Turn on earthquake alerts",
+   "gate.text": "Tap Start. Then this phone can sound the alarm if strong shaking comes. Keep this app open.",
+   "gate.start": "Start",
+   "gate.note": "Phones do not let a app make sound before you touch it once.",
+   "alert.kicker": "EARTHQUAKE ALERT",
+   "alert.away": "Stay away from windows, shelves and heavy objects.",
+   "alert.after": "When the shaking stops, go calmly to an open area.",
+   "alert.sound": "Tap the screen to hear the alarm.",
+   "alert.dismiss": "I'm safe · close",
+   "g.example": "Example:",
+   "g.name": "Name",
+   "g.felt": "What people feel",
+   "g.note": "Colours in this table: green I–III, yellow IV, orange V–VI, red VII–X. The alarm starts at PEIS IV.",
+   "g.tech": "For technical readers",
+   "g.more": "Other terms",
+   "hero.nopga.title": "Waiting for intensity data",
+   "hero.nopga.text": "The sensor is online. It does not send the intensity (PGA) to this app yet.",
+   "offline.internet.title": "No internet connection",
+   "offline.internet.text": "Your device has no internet. This app cannot get new readings. Check your Wi-Fi or mobile data.",
+   "offline.service.title": "The server does not answer",
+   "offline.service.text": "Your internet works, but the app cannot connect to the data server. Wait a few minutes. Or try a different network.",
+   "offline.sensor.title": "The sensor is offline",
+   "offline.sensor.text": "Your internet works. But no reading came from the sensor for more than 1 minute. The sensor can be off, or it has no internet.",
+   "offline.part.device": "Your device",
+   "offline.part.server": "Server",
+   "offline.part.sensor": "Sensor",
+   "offline.state.ok": "Working",
+   "offline.state.bad": "Problem",
+   "offline.state.unknown": "Not known",
+   "offline.safety": "This app cannot warn you about an earthquake now. If you feel shaking: DROP, COVER and HOLD ON.",
+   "offline.local": "Are you on the Wi-Fi of the sensor? Open this address in your browser:",
+   "offline.again": "Try again",
+   "offline.checking": "Checking…",
+   "offline.past": "See past records",
+   "offline.back": "Back",
+   "offline.old": "The data below is old.",
+   "offline.retry": "The app tries again automatically.",
+   "offline.last": "Last reading",
+   "offline.never": "No reading received yet",
+   "setup.title": "The app is not set up",
+   "setup.text": "This copy of the app has no server settings. Ask the team for the correct app file.",
+   "lang": "Language"
+  },
+  "ceb": {
+   "hero.loading.title": "Nagkonektar sa sensor…",
+   "hero.loading.text": "Palihug paghulat kadiyot.",
+   "hero.offline.title": "Naghulat sa sensor",
+   "hero.offline.text": "Walay bag-ong reading karon. Mosulay pag-usab ang app sa kaugalingon. Siguroha nga adunay internet pa ang imong cellphone.",
+   "hero.calm.title": "Kalma ang tanan",
+   "hero.calm.text": "Walay pag-uyog nga mabati karon. Wala kay kinahanglan buhaton.",
+   "hero.light.title": "Gamay nga pag-uyog ang gibati",
+   "hero.light.text": "Hinay nga pag-uyog, morag trak nga miagi. Pag-andam. Wala kay kinahanglan buhaton.",
+   "hero.alert.title": "Linog! Kusog nga pag-uyog!",
+   "hero.alert.text": "DROP, COVER and HOLD ON: yukbo, tago ilalom sa lig-on nga lamesa, ug kupti kini. Paglayo sa mga bintana ug bug-at nga butang.",
+   "hero.danger.title": "Kusog kaayo nga linog!",
+   "hero.danger.text": "DROP, COVER and HOLD ON. Kung mohunong na ang pag-uyog, hinay-hinay nga adto sa bukas nga lugar.",
+   "hero.noReading": "Walay live nga reading",
+   "notice.felt": "Gibati ang pag-uyog",
+   "hero.kicker": "Karon",
+   "alert.away": "Paglayo sa mga bintana, estante ug bug-at nga butang.",
+   "alert.after": "Kung mohunong na ang pag-uyog, hinay-hinay nga adto sa bukas nga lugar.",
+   "alert.sound": "Hikapa ang screen aron madungog ang alarma.",
+   "gate.title": "I-ON ang alerto sa linog",
+   "gate.text": "Pindota ang Start. Unya makapatunog ang kini nga cellphone og alarma kung adunay kusog nga linog. Ayaw isira kini nga app.",
+   "gate.start": "Start",
+   "trace.hint": "Iguyod aron motan-aw sa nangagi · Pinch aron mo-zoom · Hikapa para sa kantidad · Hikapa kaduha para sa live",
+   "gate.note": "Dili tugotan sa cellphone ang app nga motunog hangtod nga imo kining mahikap makausa.",
+   "alert.kicker": "PAHIMANGNO SA LINOG",
+   "alert.advice": "Yukbo, tago ilalom sa lig-on nga lamesa, ug kupti kini. Paglayo sa mga bintana, estante ug bug-at nga butang. Kung mohunong na ang pag-uyog, hinay-hinay nga adto sa bukas nga lugar.",
+   "alert.dismiss": "Luwas ko · sirado",
+   "g.more": "Ubang mga pulong",
+   "g.tech": "Para sa teknikal nga magbabasa (English)",
+   "g.example": "Pananglitan: ",
+   "g.name": "Ngalan",
+   "g.felt": "Unsay mabati sa tawo",
+   "g.note": "Mga kolor niini nga talaan: berde I–III, dalag IV, kahel V–VI, pula VII–X. Magsugod ang alarma sa PEIS IV.",
+   "lead": "Live nga mga reading sa pag-uyog sa yuta gikan sa sensor sa Banaybanay, Davao Oriental. Pindota ang (i) tupad sa usa ka butang aron masayran ang kahulogan niini.",
+   "help": "Tabang ug mga pulong",
+   "hero.nopga.title": "Naghulat sa datos sa intensity",
+   "hero.nopga.text": "Online ang sensor. Wala pa kini nagpadala og intensity (PGA) niini nga app.",
+   "offline.internet.title": "Walay koneksyon sa internet",
+   "offline.internet.text": "Walay internet ang imong device. Dili makakuha og bag-ong reading kini nga app. Susiha ang imong Wi-Fi o mobile data.",
+   "offline.service.title": "Wala motubag ang server",
+   "offline.service.text": "Naay internet ang imong device, apan dili makakonektar ang app sa data server. Paghulat og pipila ka minuto. O sulayi ang laing network.",
+   "offline.sensor.title": "Offline ang sensor",
+   "offline.sensor.text": "Naay internet ang imong device. Apan walay reading gikan sa sensor sulod sa kapin 1 ka minuto. Basin napalong ang sensor, o walay internet.",
+   "offline.part.device": "Imong device",
+   "offline.part.server": "Server",
+   "offline.part.sensor": "Sensor",
+   "offline.state.ok": "Nagana",
+   "offline.state.bad": "Naay problema",
+   "offline.state.unknown": "Wala mahibaloi",
+   "offline.safety": "Dili makapasidaan kini nga app kung naay linog karon. Kung makabati ka og pag-uyog: DROP, COVER and HOLD ON.",
+   "offline.local": "Naka-konektar ka ba sa Wi-Fi sa sensor? Ablihi kini nga address sa imong browser:",
+   "offline.again": "Sulayi pag-usab",
+   "offline.checking": "Gisusi…",
+   "offline.past": "Tan-awa ang nangaging rekord",
+   "offline.back": "Balik",
+   "offline.old": "Daan na ang datos sa ubos.",
+   "offline.retry": "Mosulay pag-usab ang app sa kaugalingon.",
+   "offline.last": "Katapusang reading",
+   "offline.never": "Wala pay nadawat nga reading",
+   "setup.title": "Wala pa ma-set up ang app",
+   "setup.text": "Kini nga kopya sa app walay setting sa server. Pangayo sa team og saktong file sa app.",
+   "lang": "Pinulongan"
+  },
+  "fil": {
+   "hero.loading.title": "Kumokonekta sa sensor…",
+   "hero.loading.text": "Pakihintay sandali.",
+   "hero.offline.title": "Naghihintay sa sensor",
+   "hero.offline.text": "Walang bagong reading ngayon. Kusang susubok ulit ang app. Siguraduhing may internet pa ang iyong cellphone.",
+   "hero.calm.title": "Kalmado ang lahat",
+   "hero.calm.text": "Walang pagyanig na mararamdaman ngayon. Wala kang kailangang gawin.",
+   "hero.light.title": "May mahinang pagyanig",
+   "hero.light.text": "Mahinang pagyanig, parang dumaang trak. Maging alerto. Wala kang kailangang gawin.",
+   "hero.alert.title": "Lindol! Malakas na pagyanig!",
+   "hero.alert.text": "DROP, COVER and HOLD ON: yumuko, magtago sa ilalim ng matibay na mesa, at kumapit dito. Lumayo sa mga bintana at mabibigat na bagay.",
+   "hero.danger.title": "Napakalakas na lindol!",
+   "hero.danger.text": "DROP, COVER and HOLD ON. Kapag tumigil na ang pagyanig, mahinahong pumunta sa bukas na lugar.",
+   "hero.noReading": "Walang live na reading",
+   "notice.felt": "Naramdaman ang pagyanig",
+   "hero.kicker": "Ngayon",
+   "alert.away": "Lumayo sa mga bintana, estante at mabibigat na bagay.",
+   "alert.after": "Kapag tumigil na ang pagyanig, mahinahong pumunta sa bukas na lugar.",
+   "alert.sound": "Pindutin ang screen para marinig ang alarma.",
+   "gate.title": "I-ON ang alerto sa lindol",
+   "gate.text": "Pindutin ang Start. Pagkatapos, makakatunog ng alarma ang cellphone na ito kapag may malakas na lindol. Huwag isara ang app na ito.",
+   "gate.start": "Start",
+   "trace.hint": "I-drag para makita ang nakaraan · I-pinch para mag-zoom · Pindutin para sa halaga · Dalawang pindot para sa live",
+   "gate.note": "Hindi pinapayagan ng cellphone na tumunog ang app hangga't hindi mo ito napipindot nang isang beses.",
+   "alert.kicker": "BABALA SA LINDOL",
+   "alert.advice": "Yumuko, magtago sa ilalim ng matibay na mesa, at kumapit dito. Lumayo sa mga bintana, estante at mabibigat na bagay. Kapag tumigil na ang pagyanig, mahinahong pumunta sa bukas na lugar.",
+   "alert.dismiss": "Ligtas ako · isara",
+   "g.more": "Iba pang termino",
+   "g.tech": "Para sa teknikal na mambabasa (English)",
+   "g.example": "Halimbawa: ",
+   "g.name": "Pangalan",
+   "g.felt": "Ano ang nararamdaman ng tao",
+   "g.note": "Mga kulay sa talaang ito: berde I–III, dilaw IV, kahel V–VI, pula VII–X. Nagsisimula ang alarma sa PEIS IV.",
+   "lead": "Live na mga reading ng pagyanig ng lupa mula sa sensor sa Banaybanay, Davao Oriental. Pindutin ang (i) sa tabi ng isang bagay para malaman ang kahulugan nito.",
+   "help": "Tulong at mga termino",
+   "hero.nopga.title": "Naghihintay ng datos ng intensity",
+   "hero.nopga.text": "Online ang sensor. Hindi pa ito nagpapadala ng intensity (PGA) sa app na ito.",
+   "offline.internet.title": "Walang koneksyon sa internet",
+   "offline.internet.text": "Walang internet ang iyong device. Hindi makakuha ng bagong reading ang app na ito. Tingnan ang iyong Wi-Fi o mobile data.",
+   "offline.service.title": "Hindi sumasagot ang server",
+   "offline.service.text": "May internet ang iyong device, pero hindi makakonekta ang app sa data server. Maghintay ng ilang minuto. O subukan ang ibang network.",
+   "offline.sensor.title": "Offline ang sensor",
+   "offline.sensor.text": "May internet ang iyong device. Pero walang reading mula sa sensor nang higit 1 minuto. Maaaring nakapatay ang sensor, o walang internet.",
+   "offline.part.device": "Iyong device",
+   "offline.part.server": "Server",
+   "offline.part.sensor": "Sensor",
+   "offline.state.ok": "Gumagana",
+   "offline.state.bad": "May problema",
+   "offline.state.unknown": "Hindi alam",
+   "offline.safety": "Hindi makapagbibigay ng babala sa lindol ang app na ito ngayon. Kung may maramdaman kang pagyanig: DROP, COVER and HOLD ON.",
+   "offline.local": "Nakakonekta ka ba sa Wi-Fi ng sensor? Buksan ang address na ito sa iyong browser:",
+   "offline.again": "Subukan ulit",
+   "offline.checking": "Tinitingnan…",
+   "offline.past": "Tingnan ang mga nakaraang rekord",
+   "offline.back": "Bumalik",
+   "offline.old": "Luma na ang datos sa ibaba.",
+   "offline.retry": "Kusang susubok ulit ang app.",
+   "offline.last": "Huling reading",
+   "offline.never": "Wala pang natatanggap na reading",
+   "setup.title": "Hindi pa naka-set up ang app",
+   "setup.text": "Walang setting ng server ang kopyang ito ng app. Humingi sa team ng tamang file ng app.",
+   "lang": "Wika"
+  }
+ }
+}

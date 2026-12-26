@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/providers/seismic_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/format.dart';
 import '../../dashboard/widgets/sensor_status_panel.dart';
-import '../../dashboard/widgets/solar_battery_panel.dart';
 
 class AdminSensorStatusScreen extends StatelessWidget {
   const AdminSensorStatusScreen({super.key});
@@ -37,14 +37,14 @@ class AdminSensorStatusScreen extends StatelessWidget {
                                 : AppColors.warningYellow,
                           ),
                           const SizedBox(width: 10),
-                          Text(isOnline ? 'Online' : 'Waiting for sensor'),
+                          Text(isOnline ? 'Online' : 'Offline'),
                         ],
                       ),
                       const SizedBox(height: 12),
                       Text(
                         latest == null
                             ? 'No readings received yet.'
-                            : 'Latest reading: ${latest.intensity.toStringAsFixed(2)} m/s² at ${latest.timestamp.toLocal()}',
+                            : 'Latest reading: ${latest.pga?.toStringAsFixed(2) ?? '-'} gal, total acceleration ${latest.intensity.toStringAsFixed(2)} m/s², ${formatDateTime(latest.timestamp)}',
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -55,17 +55,10 @@ class AdminSensorStatusScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           'Sensor error: ${provider.sensorError}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ],
-                      if (provider.currentHealth == null &&
-                          !provider.supportsSimulation) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Battery and solar telemetry are not available in the configured readings data.',
-                          style: Theme.of(context).textTheme.bodySmall,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
                         ),
                       ],
                     ],
@@ -74,8 +67,6 @@ class AdminSensorStatusScreen extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 12),
-          const SolarBatteryPanel(),
           const SizedBox(height: 12),
           const SensorStatusPanel(),
         ],

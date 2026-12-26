@@ -23,6 +23,71 @@
         "timestamp": {
           ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 300000"
         },
+        "pga": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "events": {
+      ".read": "true",
+      "$eventId": {
+        ".write": "auth != null && auth.token.sensor == true && newData.exists()",
+        ".validate": "newData.hasChildren(['start', 'end', 'timestamp', 'pga', 'magnitude', 'status', 'x', 'y', 'z'])",
+        "start": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 300000"
+        },
+        "end": {
+          ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('start').val()"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "pga": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "magnitude": {
+          ".validate": "newData.isNumber()"
+        },
+        "status": {
+          ".validate": "newData.val() == 'WEAK' || newData.val() == 'MODERATE' || newData.val() == 'STRONG'"
+        },
+        "x": {
+          ".validate": "newData.isNumber()"
+        },
+        "y": {
+          ".validate": "newData.isNumber()"
+        },
+        "z": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "wave": {
+      ".read": "true",
+      ".indexOn": [
+        "t"
+      ],
+      "$slot": {
+        ".write": "auth != null && auth.token.sensor == true && newData.exists()",
+        ".validate": "$slot.matches(/^s[0-2][0-9][0-9]$/) && newData.hasChildren(['t', 'd', 'k', 'v'])",
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 300000"
+        },
+        "d": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+        },
+        "k": {
+          ".validate": "newData.isNumber() && newData.val() >= 1"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+        },
         "$other": {
           ".validate": "false"
         }

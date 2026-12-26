@@ -2,6 +2,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/announcement.dart';
+import 'announcement_changes.dart';
 
 class AnnouncementService {
   DatabaseReference get _root => FirebaseDatabase.instance.ref();
@@ -12,17 +13,22 @@ class AnnouncementService {
 
   Stream<List<Announcement>> watchPublicAnnouncements() {
     return _announcements
-        .orderByChild('published')
-        .equalTo(true)
+        .orderByChild('createdAt')
+        .limitToLast(50)
         .onValue
-        .map((event) => _readAnnouncements(event.snapshot, newestFirst: true));
+        .map(
+          (event) => [
+            for (final a in readAll(event.snapshot.value))
+              if (a.published) a,
+          ],
+        );
   }
 
   Stream<List<Announcement>> watchAllAnnouncements() {
     return _announcements
-        .orderByChild('updatedAt')
+        .orderByChild('createdAt')
         .onValue
-        .map((event) => _readAnnouncements(event.snapshot, newestFirst: true));
+        .map((event) => readAll(event.snapshot.value));
   }
 
   Stream<List<AnnouncementLog>> watchAnnouncementLogs({
@@ -45,101 +51,42 @@ class AnnouncementService {
     });
   }
 
-  Future<void> save(AnnouncementDraft draft, {Announcement? existing}) async {
-    final id = existing?.id ?? _announcements.push().key;
-    if (id == null) {
-      throw StateError('Could not allocate an announcement ID.');
-    }
+  Future<void> save(AnnouncementDraft draft, {Announcement? existing}) =>
+      _root.update(_changes(existing?.id).save(draft, existing));
 
+  Future<void> delete(Announcement announcement) =>
+      _root.update(_changes(announcement.id).delete(announcement.title));
+
+  AnnouncementChanges _changes(String? id) {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       throw StateError(
-        'An administrator must be signed in to save announcements.',
+        'An administrator must be signed in to change announcements.',
       );
     }
-
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final title = draft.title.trim();
-    final action = existing == null
-        ? (draft.published ? 'published' : 'created')
-        : existing.published != draft.published
-        ? (draft.published ? 'published' : 'unpublished')
-        : 'updated';
-    final logId = _announcementLogs.push().key;
-    if (logId == null) {
-      throw StateError('Could not allocate an announcement log ID.');
-    }
-
-    await _root.update({
-      'announcements/$id': {
-        'title': title,
-        'message': draft.message.trim(),
-        'published': draft.published,
-        'createdAt': existing?.createdAt ?? now,
-        'updatedAt': now,
-      },
-      'announcementLogs/$logId': _logData(
-        announcementId: id,
-        title: title,
-        action: action,
-        user: user,
-        timestamp: now,
-      ),
-    });
+    return AnnouncementChanges(
+      id: id ?? _announcements.push().key!,
+      logId: _announcementLogs.push().key!,
+      activityId: _root.child('activityLogs').push().key!,
+      actorUid: user.uid,
+      actorEmail: user.email ?? '',
+      now: ServerValue.timestamp,
+    );
   }
 
-  Future<void> delete(Announcement announcement) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      throw StateError(
-        'An administrator must be signed in to delete announcements.',
-      );
+  /// Newest change first. A record that cannot be read is left out: it must
+  /// not hide the others.
+  static List<Announcement> readAll(Object? value) {
+    final announcements = <Announcement>[];
+    if (value is Map) {
+      value.forEach((id, data) {
+        try {
+          announcements.add(Announcement.fromData('$id', data));
+        } on FormatException {
+          // Not an announcement.
+        }
+      });
     }
-
-    final logId = _announcementLogs.push().key;
-    if (logId == null) {
-      throw StateError('Could not allocate an announcement log ID.');
-    }
-    final now = DateTime.now().millisecondsSinceEpoch;
-
-    await _root.update({
-      'announcements/${announcement.id}': null,
-      'announcementLogs/$logId': _logData(
-        announcementId: announcement.id,
-        title: announcement.title,
-        action: 'deleted',
-        user: user,
-        timestamp: now,
-      ),
-    });
-  }
-
-  Map<String, Object> _logData({
-    required String announcementId,
-    required String title,
-    required String action,
-    required User user,
-    required int timestamp,
-  }) => {
-    'announcementId': announcementId,
-    'title': title,
-    'action': action,
-    'actorUid': user.uid,
-    'actorEmail': user.email ?? '',
-    'timestamp': timestamp,
-  };
-
-  List<Announcement> _readAnnouncements(
-    DataSnapshot snapshot, {
-    required bool newestFirst,
-  }) {
-    final announcements =
-        snapshot.children
-            .where((child) => child.key != null)
-            .map((child) => Announcement.fromData(child.key!, child.value))
-            .toList()
-          ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
-
-    return newestFirst ? announcements.reversed.toList() : announcements;
+    return announcements..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   }
 }

@@ -6,6 +6,26 @@ import '../../../models/announcement.dart';
 import '../../../services/announcement_service.dart';
 import '../screens/public_announcements_screen.dart';
 
+/// The same names and colours as the web app's announcement banner.
+({String label, IconData icon, Color color}) toneStyle(AnnouncementTone tone) =>
+    switch (tone) {
+      AnnouncementTone.info => (
+        label: 'Information',
+        icon: Icons.info_outline_rounded,
+        color: const Color(0xFF4338CA),
+      ),
+      AnnouncementTone.maintenance => (
+        label: 'Maintenance',
+        icon: Icons.build_outlined,
+        color: const Color(0xFF0369A1),
+      ),
+      AnnouncementTone.warning => (
+        label: 'Warning',
+        icon: Icons.warning_amber_rounded,
+        color: const Color(0xFFB45309),
+      ),
+    };
+
 class AnnouncementFeed extends StatefulWidget {
   final int? limit;
   final bool showHeader;
@@ -115,12 +135,29 @@ class _AnnouncementCard extends StatelessWidget {
     final date =
         '${updated.year}-${updated.month.toString().padLeft(2, '0')}-${updated.day.toString().padLeft(2, '0')}';
 
+    final tone = toneStyle(announcement.tone);
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              children: [
+                Icon(tone.icon, size: 18, color: tone.color),
+                const SizedBox(width: 6),
+                Text(
+                  tone.label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: tone.color,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
             Text(
               announcement.title,
               style: Theme.of(

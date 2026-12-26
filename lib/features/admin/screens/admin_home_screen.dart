@@ -60,23 +60,19 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _openPage(Widget page) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => page),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isCheckingAccess) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_accessError != null) {
@@ -119,20 +115,18 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
         children: [
           Text(
             'Monitoring overview',
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 14),
           _buildLiveSummary(),
           const SizedBox(height: 18),
           Text(
             'Admin pages',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 10),
           LayoutBuilder(
@@ -148,13 +142,13 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 children: [
                   _AdminPageCard(
                     title: 'Analytics',
-                    subtitle: 'Readings and trends',
+                    subtitle: 'PGA and event counts',
                     icon: Icons.analytics_outlined,
                     onTap: () => _openPage(const AnalyticsScreen()),
                   ),
                   _AdminPageCard(
                     title: 'Events',
-                    subtitle: 'Sensor event history',
+                    subtitle: 'Detected earthquakes',
                     icon: Icons.table_rows_outlined,
                     onTap: () => _openPage(const HistoryScreen()),
                   ),
@@ -220,8 +214,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 const SizedBox(height: 8),
                 Text(
                   reading == null
-                      ? '${provider.historicalData.length} stored readings'
-                      : 'Latest intensity ${reading.intensity.toStringAsFixed(2)} m/s² · ${provider.historicalData.length} stored readings',
+                      ? '${provider.historicalData.length} readings loaded'
+                      : 'Latest: ${reading.peisInfo?.label ?? 'no PGA'} · ${reading.pga?.toStringAsFixed(2) ?? '-'} gal · ${provider.historicalData.length} readings loaded',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 6),
@@ -281,16 +275,15 @@ class _AdminPageCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: AppColors.primaryBlue),
+              Icon(icon, color: AppColors.accent),
               const SizedBox(height: 8),
               Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               Text(
                 subtitle,

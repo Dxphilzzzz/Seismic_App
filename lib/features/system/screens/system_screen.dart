@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/constants/ui_constants.dart';
+
+import '../../../core/constants/ui_constants.dart';
 import '../../admin/screens/admin_login_screen.dart';
 import '../../dashboard/widgets/sensor_status_panel.dart';
-import '../../dashboard/widgets/solar_battery_panel.dart';
+import '../../help/help_sheet.dart';
 
 class SystemScreen extends StatelessWidget {
   const SystemScreen({super.key});
@@ -10,31 +11,23 @@ class SystemScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('System Health')),
-      body: SingleChildScrollView(
+      appBar: AppBar(
+        title: const Text('System Health'),
+        actions: const [InfoButton('health')],
+      ),
+      body: ListView(
         padding: const EdgeInsets.all(UiConstants.defaultPadding),
-        child: Column(
-          children: [
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AdminLoginScreen(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.admin_panel_settings_outlined),
-                label: const Text('Administrator login'),
-              ),
+        children: [
+          const SensorStatusPanel(),
+          const SizedBox(height: UiConstants.defaultPadding),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AdminLoginScreen()),
             ),
-            const SizedBox(height: UiConstants.defaultPadding),
-            const SolarBatteryPanel(),
-            const SizedBox(height: UiConstants.defaultPadding),
-            const SensorStatusPanel(),
-          ],
-        ),
+            icon: const Icon(Icons.admin_panel_settings_outlined),
+            label: const Text('Administrator login'),
+          ),
+        ],
       ),
     );
   }

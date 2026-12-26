@@ -24,8 +24,8 @@ class SensorStatusPanel extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _SensorRow(
-                name: 'MPU6050 accelerometer',
-                status: isOnline ? 'Online' : 'Waiting',
+                name: 'ADXL355 accelerometer',
+                status: isOnline ? 'Online' : 'Offline',
                 isActive: isOnline,
               ),
               const SizedBox(height: 12),

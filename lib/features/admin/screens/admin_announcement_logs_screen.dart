@@ -98,7 +98,7 @@ class _LogCard extends StatelessWidget {
               : Icons.edit_note_outlined,
           color: log.action == 'deleted'
               ? AppColors.criticalRed
-              : AppColors.primaryBlue,
+              : AppColors.accent,
         ),
         title: Text(log.title),
         subtitle: Text(

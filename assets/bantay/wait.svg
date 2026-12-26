@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 124" width="120" height="124">
+  <text x="72" y="16" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#8b8fa8">z</text>
+  <text x="82" y="8" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#8b8fa8">z</text>
+  <path d="M27 88 Q22 96 24 104" fill="none" stroke="#2b2d42" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="105" r="5" fill="#ffe6cc" stroke="#2b2d42" stroke-width="3"/><path d="M93 88 Q98 96 96 104" fill="none" stroke="#2b2d42" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="105" r="5" fill="#ffe6cc" stroke="#2b2d42" stroke-width="3"/>
+  <g>
+  <line x1="60" y1="22" x2="60" y2="9" stroke="#2b2d42" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="46" cy="113" rx="10" ry="5.5" fill="#8fd3c5" stroke="#2b2d42" stroke-width="3"/>
+  <ellipse cx="74" cy="113" rx="10" ry="5.5" fill="#8fd3c5" stroke="#2b2d42" stroke-width="3"/>
+  <rect x="26" y="50" width="68" height="60" rx="18" fill="#ffe6cc" stroke="#2b2d42" stroke-width="3.5"/>
+  <path d="M16 60 L60 22 L104 60 Z" fill="#8fd3c5" stroke="#2b2d42" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M44 47 Q60 36 76 47" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="40" cy="88" r="5.5" fill="#ffb3c1" opacity="0.85"/>
+  <circle cx="80" cy="88" r="5.5" fill="#ffb3c1" opacity="0.85"/>
+</g><circle cx="60" cy="8" r="5" fill="#c4c6d4" stroke="#2b2d42" stroke-width="3"/>
+  <path d="M43 77 Q48 81 53 77 M67 77 Q72 81 77 77" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 91 L65 91" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

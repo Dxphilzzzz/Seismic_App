@@ -1,11 +1,25 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../core/firebase/firebase_configuration.dart';
+
 class AdminAuthService {
+  /// Short usernames, the same as on the web app (useAuth.ts). NEVER put a
+  /// password here: Firebase checks it.
+  static const _usernames = {'sim': FirebaseConfiguration.defaultAdminEmail};
+
+  /// "SIM" (any case) or a full email address → the Firebase email, else null.
+  static String? emailFor(String login) {
+    final name = login.trim();
+    return name.contains('@') ? name : _usernames[name.toLowerCase()];
+  }
+
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  Future<void> signIn({required String email, required String password}) async {
+  Future<void> signIn({required String login, required String password}) async {
+    final email = emailFor(login);
+    if (email == null) throw const WrongLoginException();
     final credential = await _auth.signInWithEmailAndPassword(
-      email: email.trim(),
+      email: email,
       password: password,
     );
     final user = credential.user;
@@ -30,6 +44,13 @@ class AdminAuthService {
   }
 
   Future<void> signOut() => _auth.signOut();
+}
+
+class WrongLoginException implements Exception {
+  const WrongLoginException();
+
+  @override
+  String toString() => 'Wrong username or password.';
 }
 
 class AdminAccessDeniedException implements Exception {

@@ -4,118 +4,144 @@ import 'package:firebase_database/firebase_database.dart';
 
 import '../core/firebase/firebase_configuration.dart';
 import '../models/seismic_data.dart';
-import '../models/system_health.dart';
+import 'internet_check.dart' as net;
 import 'sensor_service.dart';
 
+/// Live readings (/readings), detected events (/events) and the connection
+/// state from Firebase Realtime Database, written by the node's uplink.
 class FirebaseSensorService implements SensorService {
-  static const _sensorTimeout = Duration(seconds: 60);
-  static const _availabilityCheckInterval = Duration(seconds: 10);
+  static const eventsLimit = 200;
 
   final DatabaseReference _readings = FirebaseDatabase.instance.ref(
     FirebaseConfiguration.readingsPath,
   );
+  final DatabaseReference _events = FirebaseDatabase.instance.ref('events');
   final DatabaseReference _connection = FirebaseDatabase.instance.ref(
     '.info/connected',
   );
+  final DatabaseReference _clockOffset = FirebaseDatabase.instance.ref(
+    '.info/serverTimeOffset',
+  );
   final _seismicController = StreamController<SeismicData>.broadcast();
-  final _availabilityController = StreamController<bool>.broadcast();
+  final _eventsController = StreamController<List<SeismicEvent>>.broadcast();
+  final _connectionController = StreamController<bool>.broadcast();
+  final _offsetController = StreamController<Duration>.broadcast();
   final _errorController = StreamController<Object>.broadcast();
 
   StreamSubscription<DatabaseEvent>? _readingsSubscription;
+  StreamSubscription<DatabaseEvent>? _eventsSubscription;
   StreamSubscription<DatabaseEvent>? _connectionSubscription;
-  Timer? _availabilityTimer;
-  DateTime? _lastReadingAt;
-  bool _isConnected = false;
+  StreamSubscription<DatabaseEvent>? _offsetSubscription;
 
   @override
   Stream<SeismicData> get seismicStream => _seismicController.stream;
   @override
-  Stream<SystemHealth?> get healthStream => const Stream<SystemHealth?>.empty();
+  Stream<List<SeismicEvent>> get eventsStream => _eventsController.stream;
   @override
-  Stream<bool> get availabilityStream => _availabilityController.stream;
+  Stream<bool> get connectionStream => _connectionController.stream;
+  @override
+  Stream<Duration> get clockOffsetStream => _offsetController.stream;
   @override
   Stream<Object> get errorStream => _errorController.stream;
   @override
-  bool get supportsSimulation => false;
+  Stream<Object?> waveStream(int from) {
+    final query = FirebaseDatabase.instance
+        .ref('wave')
+        .orderByChild('t')
+        .startAt(from);
+    // The node writes over its oldest records: a slot can come back changed.
+    final subscriptions = <StreamSubscription<DatabaseEvent>>[];
+    late final StreamController<Object?> out;
+    out = StreamController<Object?>(
+      onListen: () {
+        for (final changes in [query.onChildAdded, query.onChildChanged]) {
+          subscriptions.add(
+            changes.listen(
+              (event) => out.add(event.snapshot.value),
+              onError: out.addError,
+            ),
+          );
+        }
+      },
+      onCancel: () => Future.wait([for (final s in subscriptions) s.cancel()]),
+    );
+    return out.stream;
+  }
+
   @override
   String get sourceLabel => 'Firebase /${FirebaseConfiguration.readingsPath}';
 
   @override
+  Future<bool> internetWorks() => net.internetWorks();
+
+  @override
+  void reconnect() {
+    FirebaseDatabase.instance.goOffline();
+    FirebaseDatabase.instance.goOnline();
+  }
+
+  @override
   void start() {
     if (_readingsSubscription != null) return;
-
     _connectionSubscription = _connection.onValue.listen(
-      (event) {
-        _isConnected = event.snapshot.value == true;
-        _publishAvailability();
-      },
-      onError: _reportError,
+      (event) => _connectionController.add(event.snapshot.value == true),
+      onError: _errorController.add,
     );
+    _offsetSubscription = _clockOffset.onValue.listen((event) {
+      final ms = event.snapshot.value;
+      if (ms is num) {
+        _offsetController.add(Duration(milliseconds: ms.round()));
+      }
+    }, onError: _errorController.add);
     _readingsSubscription = _readings
         .orderByKey()
         .limitToLast(500)
         .onChildAdded
-        .listen(
-          _onReading,
-          onError: _reportError,
-        );
-    _availabilityTimer = Timer.periodic(
-      _availabilityCheckInterval,
-      (_) => _publishAvailability(),
-    );
+        .listen(_onReading, onError: _errorController.add);
+    _eventsSubscription = _events
+        .orderByKey()
+        .limitToLast(eventsLimit)
+        .onValue
+        .listen(_onEvents, onError: _errorController.add);
   }
 
   void _onReading(DatabaseEvent event) {
     final id = event.snapshot.key;
-    if (id == null) {
-      _errorController.add(
-        const FormatException('Sensor reading has no database ID.'),
-      );
-      return;
-    }
-
+    if (id == null) return;
     try {
-      final reading = SeismicData.fromRealtimeDatabase(id, event.snapshot.value);
-      _seismicController.add(reading);
-      if (_lastReadingAt == null ||
-          reading.timestamp.isAfter(_lastReadingAt!)) {
-        _lastReadingAt = reading.timestamp;
-      }
-      _publishAvailability();
+      _seismicController.add(
+        SeismicData.fromRealtimeDatabase(id, event.snapshot.value),
+      );
     } on FormatException catch (error) {
       _errorController.add(error);
     }
   }
 
-  void _reportError(Object error) {
-    _errorController.add(error);
-  }
-
-  void _publishAvailability() {
-    final lastReading = _lastReadingAt;
-    final age = lastReading == null
-        ? null
-        : DateTime.now().difference(lastReading);
-    final hasRecentReading =
-        age != null && age >= Duration.zero && age <= _sensorTimeout;
-    _availabilityController.add(_isConnected && hasRecentReading);
-  }
-
-  @override
-  void toggleEarthquakeSimulation(bool simulate) {
-    if (simulate) {
-      throw UnsupportedError('Simulation is unavailable for live sensor data.');
+  void _onEvents(DatabaseEvent event) {
+    final events = <SeismicEvent>[];
+    for (final child in event.snapshot.children) {
+      final id = child.key;
+      if (id == null) continue;
+      try {
+        events.add(SeismicEvent.fromRealtimeDatabase(id, child.value));
+      } on FormatException catch (error) {
+        _errorController.add(error);
+      }
     }
+    events.sort((a, b) => a.start.compareTo(b.start));
+    _eventsController.add(events);
   }
 
   @override
   void stop() {
-    _availabilityTimer?.cancel();
     _connectionSubscription?.cancel();
+    _offsetSubscription?.cancel();
     _readingsSubscription?.cancel();
+    _eventsSubscription?.cancel();
     _connectionSubscription = null;
+    _offsetSubscription = null;
     _readingsSubscription = null;
-    _isConnected = false;
-    _availabilityController.add(false);
+    _eventsSubscription = null;
+    _connectionController.add(false);
   }
 }

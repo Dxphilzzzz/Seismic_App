@@ -1,10 +1,16 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/providers/seismic_provider.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../models/seismic_data.dart';
 
+import '../../../core/providers/seismic_provider.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/format.dart';
+import '../../../core/utils/intensity.dart';
+import '../../../models/seismic_data.dart';
+import '../../../shared/widgets/bantay.dart';
+import '../../help/help_sheet.dart';
+
+/// The earthquakes that the node detected (Firebase /events), newest first.
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -13,122 +19,104 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  String _filter = 'ALL';
+  static const _filters = {
+    null: 'All levels',
+    PeisTone.weak: 'PEIS I–III',
+    PeisTone.moderate: 'PEIS IV–V',
+    PeisTone.strong: 'PEIS VI+',
+  };
+  PeisTone? _filter;
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<SeismicProvider>();
+    final all = provider.events;
+    final events = [
+      for (final e in all.reversed)
+        if (_filter == null || e.peisInfo.tone == _filter) e,
+    ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Event log'),
+        title: const Text('Event Log'),
         actions: [
-          Consumer<SeismicProvider>(
-            builder: (context, provider, child) => IconButton(
-              tooltip: 'Copy events as CSV',
-              onPressed: provider.historicalData.isEmpty
-                  ? null
-                  : () => _copyCsv(context, provider.historicalData),
-              icon: const Icon(Icons.download_rounded),
-            ),
+          const InfoButton('event'),
+          IconButton(
+            tooltip: 'Copy events as CSV',
+            onPressed: events.isEmpty ? null : () => _copyCsv(events),
+            icon: const Icon(Icons.copy_rounded),
           ),
         ],
       ),
-      body: Consumer<SeismicProvider>(
-        builder: (context, provider, child) {
-          final events = provider.historicalData.reversed.where((event) {
-            return _filter == 'ALL' || _statusFor(event.level) == _filter;
-          }).toList();
-
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${events.length} of ${provider.historicalData.length} readings',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ),
-                    DropdownButton<String>(
-                      value: _filter,
-                      underline: const SizedBox.shrink(),
-                      borderRadius: BorderRadius.circular(12),
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'ALL',
-                          child: Text('All levels'),
-                        ),
-                        DropdownMenuItem(value: 'WEAK', child: Text('Weak')),
-                        DropdownMenuItem(
-                          value: 'MODERATE',
-                          child: Text('Moderate'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'STRONG',
-                          child: Text('Strong'),
-                        ),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) setState(() => _filter = value);
-                      },
-                    ),
-                  ],
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    provider.eventsLoaded
+                        ? '${events.length} of ${all.length} events'
+                        : 'Events',
+                    style: const TextStyle(color: AppColors.secondaryText),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: events.isEmpty
-                    ? _EmptyHistory(
-                        hasReadings: provider.historicalData.isNotEmpty,
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                        itemCount: events.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 10),
-                        itemBuilder: (context, index) =>
-                            _EventCard(event: events[index]),
-                      ),
-              ),
-            ],
-          );
-        },
+                DropdownButton<PeisTone?>(
+                  value: _filter,
+                  underline: const SizedBox.shrink(),
+                  borderRadius: BorderRadius.circular(12),
+                  items: [
+                    for (final f in _filters.entries)
+                      DropdownMenuItem(value: f.key, child: Text(f.value)),
+                  ],
+                  onChanged: (value) => setState(() => _filter = value),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: events.isEmpty
+                ? _Empty(loaded: provider.eventsLoaded, any: all.isNotEmpty)
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                    itemCount: events.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) => _EventCard(events[i]),
+                  ),
+          ),
+        ],
       ),
     );
   }
 
-  Future<void> _copyCsv(
-    BuildContext context,
-    List<SeismicData> readings,
-  ) async {
-    final rows = <String>[
-      'Timestamp,Magnitude,Status,X,Y,Z',
-      for (final event in readings.reversed)
-        '${event.timestamp.toUtc().toIso8601String()},'
-            '${event.intensity.toStringAsFixed(4)},'
-            '${_statusFor(event.level)},'
-            '${event.x.toStringAsFixed(4)},'
-            '${event.y.toStringAsFixed(4)},'
-            '${event.z.toStringAsFixed(4)}',
+  Future<void> _copyCsv(List<SeismicEvent> events) async {
+    final rows = [
+      'Started,PEIS,PGA (gal),Duration (s),Total accel. (m/s2),X,Y,Z,App status',
+      for (final e in events)
+        [
+          e.start.toUtc().toIso8601String(),
+          e.peisInfo.roman,
+          e.pga.toStringAsFixed(3),
+          (e.duration.inMilliseconds / 1000).toStringAsFixed(1),
+          for (final v in [e.magnitude, e.x, e.y, e.z]) v.toStringAsFixed(4),
+          e.status,
+        ].join(','),
     ];
     await Clipboard.setData(ClipboardData(text: rows.join('\n')));
-    if (!context.mounted) return;
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Event history copied as CSV')),
+      SnackBar(content: Text('${events.length} events copied as CSV')),
     );
   }
 }
 
 class _EventCard extends StatelessWidget {
-  final SeismicData event;
-
-  const _EventCard({required this.event});
+  final SeismicEvent event;
+  const _EventCard(this.event);
 
   @override
   Widget build(BuildContext context) {
-    final color = _colorFor(event.level);
-    final time = event.timestamp.toLocal().toString();
-
+    final peis = event.peisInfo;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -137,79 +125,37 @@ class _EventCard extends StatelessWidget {
           children: [
             Row(
               children: [
+                Icon(Icons.circle, size: 14, color: peis.color),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    time.length >= 16 ? time.substring(0, 16) : time,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.secondaryText,
-                      fontFamily: 'monospace',
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: color.withValues(alpha: 0.25)),
-                  ),
-                  child: Text(
-                    _statusFor(event.level),
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 10,
+                    '${peis.label} · ${peis.name}',
+                    style: const TextStyle(
+                      fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  event.intensity.toStringAsFixed(3),
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w800,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    'm/s²',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 6),
+            Text(formatDateTime(event.start)),
+            const SizedBox(height: 6),
+            Text(
+              'PGA ${event.pga.toStringAsFixed(1)} gal · '
+              '${(event.duration.inMilliseconds / 1000).toStringAsFixed(1)} s',
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              children: [
-                _AxisValue(
-                  label: 'X',
-                  value: event.x,
-                  color: AppColors.primaryBlue,
-                ),
-                _AxisValue(
-                  label: 'Y',
-                  value: event.y,
-                  color: AppColors.normalGreen,
-                ),
-                _AxisValue(
-                  label: 'Z',
-                  value: event.z,
-                  color: AppColors.warningYellow,
-                ),
-              ],
+            const SizedBox(height: 2),
+            Text(
+              'Total ${event.magnitude.toStringAsFixed(2)} · '
+              'X ${event.x.toStringAsFixed(2)} · '
+              'Y ${event.y.toStringAsFixed(2)} · '
+              'Z ${event.z.toStringAsFixed(2)} m/s²',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.secondaryText,
+              ),
             ),
           ],
         ),
@@ -218,61 +164,28 @@ class _EventCard extends StatelessWidget {
   }
 }
 
-class _AxisValue extends StatelessWidget {
-  final String label;
-  final double value;
-  final Color color;
-
-  const _AxisValue({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      '$label ${value.toStringAsFixed(2)}',
-      style: TextStyle(
-        color: color,
-        fontFamily: 'monospace',
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
-}
-
-class _EmptyHistory extends StatelessWidget {
-  final bool hasReadings;
-
-  const _EmptyHistory({required this.hasReadings});
+class _Empty extends StatelessWidget {
+  final bool loaded;
+  final bool any;
+  const _Empty({required this.loaded, required this.any});
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              hasReadings ? Icons.filter_alt_off_rounded : Icons.sensors_off,
-              size: 42,
-              color: AppColors.secondaryText,
-            ),
-            const SizedBox(height: 12),
+            Bantay(loaded ? BantayPose.calm : BantayPose.wait, size: 120),
+            const SizedBox(height: 16),
             Text(
-              hasReadings ? 'No readings match this level' : 'No readings yet',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              hasReadings
-                  ? 'Try selecting a different intensity filter.'
-                  : 'New sensor readings will appear here.',
+              !loaded
+                  ? 'Waiting for the event list…'
+                  : any
+                  ? 'No events at this level'
+                  : 'No earthquakes detected yet. All quiet.',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -280,15 +193,3 @@ class _EmptyHistory extends StatelessWidget {
     );
   }
 }
-
-String _statusFor(AlertLevel level) => switch (level) {
-  AlertLevel.normal => 'WEAK',
-  AlertLevel.moderate || AlertLevel.high => 'MODERATE',
-  AlertLevel.critical => 'STRONG',
-};
-
-Color _colorFor(AlertLevel level) => switch (level) {
-  AlertLevel.normal => AppColors.normalGreen,
-  AlertLevel.moderate || AlertLevel.high => AppColors.warningYellow,
-  AlertLevel.critical => AppColors.criticalRed,
-};

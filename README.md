@@ -4,14 +4,13 @@ Flutter companion app for the [Seismic web dashboard](https://github.com/Dxphilz
 
 ## Dashboard
 
-- Live seismic magnitude and intensity status
-- Mobile KPI cards and a scrolling sensor waveform
-- Analytics for average, peak, minimum, and event frequency
-- X/Y/Z accelerometer chart
-- Filterable event history with CSV copied to the clipboard
-- Battery, solar input, and sensor health panels
+- "Right now" card and intensity (PEIS) in plain words, in English, Bisaya and Filipino
+- Full-screen earthquake alarm with sound at PEIS IV or higher, while the app is open or running in the background
+- Ground acceleration (PGA) history, analytics and an X/Y/Z chart
+- Log of detected earthquakes, with CSV copied to the clipboard
+- Offline screen that says what is broken: the phone's internet, the server or the sensor
 
-When Firebase is configured, the app subscribes to the same `/readings` Realtime Database path as the web dashboard. Without Firebase configuration it uses a local mock sensor stream, and the dashboard's **Demo** switch can simulate a strong event. Sensor readings are cached locally with Hive.
+The app reads `/readings` and `/events` from the same Realtime Database as the web dashboard. It has no demo mode: without the Firebase settings it only shows a setup message.
 
 ## Admin and announcements
 
@@ -118,6 +117,6 @@ flutter pub get
 flutter run --dart-define-from-file=firebase.env.json
 ```
 
-The `FIREBASE_PROJECT_ID` and `DEFAULT_ADMIN_EMAIL` PowerShell variables above are for the admin bootstrap script only; they do not configure the Flutter app. The app reads Firebase settings from `firebase.env.json` at launch. Without `--dart-define-from-file`, it uses the local mock sensor stream and Firebase admin features remain unavailable.
+The `FIREBASE_PROJECT_ID` and `DEFAULT_ADMIN_EMAIL` PowerShell variables above are for the admin bootstrap script only; they do not configure the Flutter app. The app reads Firebase settings from `firebase.env.json` at launch. Without `--dart-define-from-file`, it only shows a setup message.
 
-The local history is stored on-device with Hive.
+Only the chosen language is stored on the phone.

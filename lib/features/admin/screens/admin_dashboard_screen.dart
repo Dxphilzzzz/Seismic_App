@@ -5,6 +5,7 @@ import '../../../core/firebase/firebase_configuration.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../models/announcement.dart';
 import '../../../services/announcement_service.dart';
+import '../../announcements/widgets/announcement_feed.dart';
 import 'admin_announcement_logs_screen.dart';
 
 class AdminAnnouncementsScreen extends StatefulWidget {
@@ -152,7 +153,7 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
                           ? Icons.campaign_outlined
                           : Icons.edit_note_outlined,
                       color: announcement.published
-                          ? AppColors.primaryBlue
+                          ? AppColors.accent
                           : AppColors.secondaryText,
                     ),
                     trailing: Wrap(
@@ -207,6 +208,7 @@ class _AnnouncementEditorDialogState extends State<_AnnouncementEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
   late final TextEditingController _messageController;
+  late AnnouncementTone _tone;
   late bool _published;
 
   @override
@@ -218,6 +220,7 @@ class _AnnouncementEditorDialogState extends State<_AnnouncementEditorDialog> {
     _messageController = TextEditingController(
       text: widget.announcement?.message ?? '',
     );
+    _tone = widget.announcement?.tone ?? AnnouncementTone.maintenance;
     _published = widget.announcement?.published ?? true;
   }
 
@@ -234,6 +237,7 @@ class _AnnouncementEditorDialogState extends State<_AnnouncementEditorDialog> {
       AnnouncementDraft(
         title: _titleController.text,
         message: _messageController.text,
+        tone: _tone,
         published: _published,
       ),
     );
@@ -280,6 +284,18 @@ class _AnnouncementEditorDialogState extends State<_AnnouncementEditorDialog> {
                   }
                   return null;
                 },
+              ),
+              DropdownButtonFormField<AnnouncementTone>(
+                initialValue: _tone,
+                decoration: const InputDecoration(labelText: 'Type'),
+                items: [
+                  for (final tone in AnnouncementTone.values)
+                    DropdownMenuItem(
+                      value: tone,
+                      child: Text(toneStyle(tone).label),
+                    ),
+                ],
+                onChanged: (value) => _tone = value ?? _tone,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

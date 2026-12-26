@@ -14,17 +14,16 @@ class AdminLoginScreen extends StatefulWidget {
 
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(
-    text: FirebaseConfiguration.defaultAdminEmail,
-  );
+  final _loginController = TextEditingController(text: 'SIM');
   final _passwordController = TextEditingController();
 
   bool _isSigningIn = false;
+  bool _showPassword = false;
   String? _errorMessage;
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _loginController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -34,12 +33,13 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
     setState(() {
       _isSigningIn = true;
+      _showPassword = false;
       _errorMessage = null;
     });
 
     try {
       await AdminAuthService().signIn(
-        email: _emailController.text,
+        login: _loginController.text,
         password: _passwordController.text,
       );
       if (!mounted) return;
@@ -47,9 +47,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         MaterialPageRoute<void>(builder: (_) => const AdminHomeScreen()),
       );
     } on FirebaseAuthException catch (error) {
-      if (mounted) {
-        setState(() => _errorMessage = error.message ?? error.code);
-      }
+      if (mounted) setState(() => _errorMessage = _describe(error));
+    } on WrongLoginException catch (error) {
+      if (mounted) setState(() => _errorMessage = error.toString());
     } on AdminAccessDeniedException catch (error) {
       if (mounted) setState(() => _errorMessage = error.toString());
     } on StateError catch (error) {
@@ -58,6 +58,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       if (mounted) setState(() => _isSigningIn = false);
     }
   }
+
+  static String _describe(FirebaseAuthException error) => switch (error.code) {
+    'invalid-credential' ||
+    'invalid-email' ||
+    'user-not-found' ||
+    'wrong-password' ||
+    'INVALID_LOGIN_CREDENTIALS' => const WrongLoginException().toString(),
+    'network-request-failed' => 'No internet connection. Try again.',
+    'too-many-requests' =>
+      'Too many attempts. Wait a few minutes and try again.',
+    _ => error.message ?? error.code,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -95,25 +107,34 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
           ),
           const SizedBox(height: 20),
           TextFormField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
+            controller: _loginController,
+            autocorrect: false,
             autofillHints: const [AutofillHints.username],
             decoration: const InputDecoration(
-              labelText: 'Email',
-              prefixIcon: Icon(Icons.email_outlined),
+              labelText: 'Username',
+              prefixIcon: Icon(Icons.person_outline),
             ),
             validator: (value) => value == null || value.trim().isEmpty
-                ? 'Enter your email.'
+                ? 'Enter your username.'
                 : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _passwordController,
-            obscureText: true,
+            obscureText: !_showPassword,
             autofillHints: const [AutofillHints.password],
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Password',
-              prefixIcon: Icon(Icons.lock_outline),
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                tooltip: _showPassword ? 'Hide password' : 'Show password',
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+                icon: Icon(
+                  _showPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+              ),
             ),
             validator: (value) =>
                 value == null || value.isEmpty ? 'Enter your password.' : null,

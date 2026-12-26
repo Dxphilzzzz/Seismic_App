@@ -38,7 +38,7 @@ class _MainNavigationState extends State<MainNavigation> {
             label: 'Analytics',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.table_rows_outlined),
+            icon: Icon(Icons.list_alt_outlined),
             label: 'Events',
           ),
           BottomNavigationBarItem(
