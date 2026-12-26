@@ -148,18 +148,18 @@ void main() {
     expect(chart, findsOne);
     TraceView view() => tester.widget<TraceChart>(chart).view.value!;
     expect(view().span, 300000);
-    expect(view().channels.length, 1);
+    expect(view().channels.map((c) => c.label), ['HNZ', 'HNN', 'HNE']);
 
     await tester.scrollUntilVisible(
       find.text('Pause'),
       -80,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Combined').first);
+    await tester.tap(find.text('All 3').first);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('All 3').last);
+    await tester.tap(find.text('Combined').last);
     await tester.pump(const Duration(seconds: 1));
-    expect(view().channels.length, 3);
+    expect(view().channels.length, 1);
 
     // Pinch open, mostly up and down: the page must not take it as a scroll.
     await tester.ensureVisible(chart);

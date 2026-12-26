@@ -15,21 +15,22 @@ import '../../help/help_sheet.dart';
 import 'trace_chart.dart';
 
 enum _Mode {
-  combined('Combined'),
   all('All 3'),
-  z('Z only');
+  z('Z only'),
+  combined('Combined');
 
   final String label;
   const _Mode(this.label);
 }
 
-final _z = TraceChannel('Z', 'Vertical', (w) => w.z);
+// Channel codes without a station name: HN = accelerometer, Z/N/E = direction.
+final _z = TraceChannel('HNZ', 'Z Vertical', (w) => w.z);
 final _channels = {
   _Mode.combined: [TraceChannel('Combined', 'X+Y+Z', (w) => w.m, mirror: true)],
   _Mode.all: [
     _z,
-    TraceChannel('Y', 'Horizontal', (w) => w.y),
-    TraceChannel('X', 'Horizontal', (w) => w.x),
+    TraceChannel('HNN', 'Y Horizontal', (w) => w.y),
+    TraceChannel('HNE', 'X Horizontal', (w) => w.x),
   ],
   _Mode.z: [_z],
 };
@@ -61,7 +62,7 @@ class _SeismographPanelState extends State<SeismographPanel> {
   Timer? _timer;
   bool _inFront = true;
   int _minutes = 5;
-  _Mode _mode = _Mode.combined;
+  _Mode _mode = _Mode.all;
 
   // Follow = the right edge is the newest sample; span null = the time window.
   bool _follow = true;

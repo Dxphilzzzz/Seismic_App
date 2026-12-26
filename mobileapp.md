@@ -101,7 +101,7 @@ System tab ─► AdminLoginScreen ─► AdminAuthService.signIn()
 
 ## 5. Screens
 
-- **Dashboard:** LIVE badge, language menu, Help; "Right now" card, four KPIs (Current Intensity, PGA, Strongest Event, System Health), **Live Seismograph** (2026-12-26: the node's real ~50 samples/s wave from `/wave`; `seismograph_panel.dart` + `trace_chart.dart`, a port of the node's TraceChart: Combined / All 3 / Z only, 1/2/5/10 min, drag, pinch, tap, double-tap; `WaveProvider` downloads only while it is on the screen, ~2.5 MB an hour), Shaking History (one PGA per 2 s, 1–15 min, lines at PEIS III and IV; this was the old "Live Seismograph" section), announcements.
+- **Dashboard:** LIVE badge, language menu, Help; "Right now" card, four KPIs (Current Intensity, PGA, Strongest Event, System Health), **Live Seismograph** (2026-12-26: the node's real ~50 samples/s wave from `/wave`; All 3 by default since 2026-12-27, traces HNZ / HNN / HNE; `seismograph_panel.dart` + `trace_chart.dart`, a port of the node's TraceChart: Combined / All 3 / Z only, 1/2/5/10 min, drag, pinch, tap, double-tap; `WaveProvider` downloads only while it is on the screen, ~2.5 MB an hour), Shaking History (one PGA per 2 s, 1–15 min, lines at PEIS III and IV; this was the old "Live Seismograph" section), announcements.
 - **Analytics:** average / peak / lowest PGA, events per 24 h and hour, most frequent event PEIS, X/Y/Z chart.
 - **Events:** detected events from `/events`, filter by PEIS, copy as CSV.
 - **System:** sensor status, administrator login.

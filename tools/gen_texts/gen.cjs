@@ -29,7 +29,8 @@ const ALARM_SOUND = {
   fil: "Kusang nagpapatunog ng alarma ang app habang bukas ito. Huwag patayin ang tunog ng iyong cellphone.",
 };
 const APP_TECH = {
-  seismograph: ["The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour)."],
+  seismograph: ["The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour).",
+    "Channel codes (SEED style): H = high sample rate, N = accelerometer, Z / N / E = direction. A code such as BHZ is a broadband seismometer, which this node is not. HNN = Y and HNE = X are true north and east only if the board is mounted that way."],
   alarm: ["Rule: the 2 newest Firebase readings, from consecutive 2-s windows (≤ 4.5 s apart), both ≥ PEIS IV (≥ 12.9 gal), checked only for new readings ≤ 30 s old. The node's own dashboard uses 2 of the last 3 one-second readings. The alarm closes 60 s after the last qualifying reading; 'I'm safe' closes it until a higher level or 2 minutes later.",
     "The app must be open (or still running in the background). A fully closed app gets no alarm: that would need push messages (Firebase Cloud Messaging + Cloud Functions)."],
   health: ["OFFLINE when Firebase is not connected, or the newest reading in /readings is more than 60 s old (or in the future) by the server's clock. Checked every 5 s."],

@@ -118,14 +118,16 @@
     "short": "The seismograph is a line that moves when the ground shakes.",
     "body": [
      "A flat line means calm. Tall spikes mean shaking.",
-     "'Show' changes the lines. 'Combined' shows all directions together. 'All 3' shows X, Y and Z. 'Z only' shows up-and-down shaking.",
+     "'Show' changes the lines. 'All 3' shows X, Y and Z. 'Z only' shows up-and-down shaking. 'Combined' shows all directions together.",
+     "HNZ is up-and-down shaking (Z). HNN (Y) and HNE (X) are sideways shaking.",
      "'Time window' changes how many minutes you see.",
      "Drag the picture sideways to look back. Pinch to zoom in or out.",
      "Tap a point to read its time and value. Double-tap, or push 'Back to live', to see the newest shaking.",
      "The line becomes yellow at PEIS IV–V and red at PEIS VI or more."
     ],
     "tech": [
-     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour)."
+     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour).",
+     "Channel codes (SEED style): H = high sample rate, N = accelerometer, Z / N / E = direction. A code such as BHZ is a broadband seismometer, which this node is not. HNN = Y and HNE = X are true north and east only if the board is mounted that way."
     ],
     "scale": false
    },
@@ -340,14 +342,16 @@
     "short": "Ang seismograph usa ka linya nga molihok kung mouyog ang yuta.",
     "body": [
      "Ang patag nga linya nagpasabot nga kalma. Ang tag-as nga mga tumoy nagpasabot og pag-uyog.",
-     "Ang 'Show' mag-usab sa mga linya. Ang 'Combined' nagpakita sa tanang direksyon. Ang 'All 3' nagpakita sa X, Y ug Z. Ang 'Z only' nagpakita sa pag-uyog pataas ug paubos.",
+     "Ang 'Show' mag-usab sa mga linya. Ang 'All 3' nagpakita sa X, Y ug Z. Ang 'Z only' nagpakita sa pag-uyog pataas ug paubos. Ang 'Combined' nagpakita sa tanang direksyon.",
+     "Ang HNZ mao ang pag-uyog pataas ug paubos (Z). Ang HNN (Y) ug HNE (X) mao ang pag-uyog patagilid.",
      "Ang 'Time window' mag-usab kung pila ka minuto ang makita nimo.",
      "Iguyod patagilid ang hulagway aron tan-awon ang nangagi. Pinch aron mo-zoom.",
      "Hikapa ang usa ka punto aron makita ang oras ug kantidad. Hikapa kaduha, o pindota ang 'Back to live', para sa pinakabag-o.",
      "Mahimong dalag ang linya sa PEIS IV–V ug pula sa PEIS VI o labaw pa."
     ],
     "tech": [
-     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour)."
+     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour).",
+     "Channel codes (SEED style): H = high sample rate, N = accelerometer, Z / N / E = direction. A code such as BHZ is a broadband seismometer, which this node is not. HNN = Y and HNE = X are true north and east only if the board is mounted that way."
     ],
     "scale": false
    },
@@ -562,14 +566,16 @@
     "short": "Ang seismograph ay linyang gumagalaw kapag yumayanig ang lupa.",
     "body": [
      "Ang patag na linya ay nangangahulugang kalmado. Ang matataas na tulis ay nangangahulugang may pagyanig.",
-     "Binabago ng 'Show' ang mga linya. Ipinapakita ng 'Combined' ang lahat ng direksyon. Ipinapakita ng 'All 3' ang X, Y at Z. Ipinapakita ng 'Z only' ang pagyanig pataas at pababa.",
+     "Binabago ng 'Show' ang mga linya. Ipinapakita ng 'All 3' ang X, Y at Z. Ipinapakita ng 'Z only' ang pagyanig pataas at pababa. Ipinapakita ng 'Combined' ang lahat ng direksyon.",
+     "Ang HNZ ay ang pagyanig pataas at pababa (Z). Ang HNN (Y) at HNE (X) ay ang pagyanig patagilid.",
      "Binabago ng 'Time window' kung ilang minuto ang nakikita mo.",
      "I-drag nang patagilid ang larawan para makita ang nakaraan. I-pinch para mag-zoom.",
      "Pindutin ang isang punto para makita ang oras at halaga. Pindutin nang dalawang beses, o ang 'Back to live', para sa pinakabago.",
      "Nagiging dilaw ang linya sa PEIS IV–V at pula sa PEIS VI pataas."
     ],
     "tech": [
-     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour)."
+     "The node's waveform from Firebase /wave: about 50 samples/s (mean of 10 samples at 500 Hz), 0.1–25 Hz band-passed, sent every 2 s, last 10 minutes. Drawn as a min/max envelope per pixel; Combined = |a| of the band-passed vector, drawn ±. Each trace scales itself (±gal label). Downloaded only while it is on the screen (about 2.5 MB an hour).",
+     "Channel codes (SEED style): H = high sample rate, N = accelerometer, Z / N / E = direction. A code such as BHZ is a broadband seismometer, which this node is not. HNN = Y and HNE = X are true north and east only if the board is mounted that way."
     ],
     "scale": false
    },
