@@ -7,11 +7,13 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/seismic_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/analytics.dart';
+import '../../../core/utils/shaking.dart';
 import '../../../models/seismic_data.dart';
 import '../../../shared/widgets/custom_card.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../help/help_sheet.dart';
 import '../../offline/offline_screen.dart';
+import '../widgets/outlook_card.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -88,6 +90,10 @@ class AnalyticsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _AxesChart(history: readings),
+              if (ShakingModel.instance case final model?) ...[
+                const SizedBox(height: 16),
+                OutlookCard(model.outlook),
+              ],
             ],
           );
         },

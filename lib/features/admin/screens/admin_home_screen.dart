@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/providers/seismic_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/shaking.dart';
 import '../../../models/node_report.dart';
 import '../../../services/admin_auth_service.dart';
 import '../../../services/node_admin_service.dart';
@@ -17,6 +18,7 @@ import '../../history/screens/history_screen.dart';
 import '../widgets/node_status_panel.dart';
 import 'admin_activities_screen.dart';
 import 'admin_dashboard_screen.dart';
+import 'admin_estimator_screen.dart';
 import 'admin_location_screen.dart';
 import 'admin_periods_screen.dart';
 import 'admin_specs_screen.dart';
@@ -159,6 +161,12 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
             'Days, months and years',
             Icons.calendar_month_outlined,
             (_) => AdminPeriodsScreen(report: _report),
+          ),
+          AdminPage(
+            'Expected shaking',
+            'What-if estimate for a town',
+            Icons.calculate_outlined,
+            (_) => AdminEstimatorScreen(model: ShakingModel.instance),
           ),
           AdminPage(
             'Analytics',

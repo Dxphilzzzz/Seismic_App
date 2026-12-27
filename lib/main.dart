@@ -7,6 +7,7 @@ import 'core/firebase/firebase_configuration.dart';
 import 'core/providers/seismic_provider.dart';
 import 'core/providers/wave_provider.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/shaking.dart';
 import 'features/alarm/alarm_overlay.dart';
 import 'features/offline/offline_screen.dart';
 import 'i18n/app_texts.dart';
@@ -18,6 +19,7 @@ import 'shared/widgets/bottom_nav_bar.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppTexts.load();
+  await ShakingModel.load();
   await _openStorage();
   final lang = await LangController.open();
 

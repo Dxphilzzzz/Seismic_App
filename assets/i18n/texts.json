@@ -14,6 +14,7 @@
   "axes",
   "trend",
   "analytics",
+  "outlook",
   "health"
  ],
  "felt": {
@@ -265,6 +266,21 @@
     ],
     "scale": false
    },
+   "outlook": {
+    "title": "Seismic activity outlook",
+    "short": "This card shows how often earthquakes occurred near us in past years.",
+    "body": [
+     "We counted the weeks that had an earthquake of magnitude 5 or more. The list comes from PHIVOLCS.",
+     "About 3 in every 10 weeks had one. This is usual for our region.",
+     "The number does not tell what will occur this week. No one can predict an earthquake.",
+     "The card does not use the live readings. It does not change when the ground shakes.",
+     "Use it as a reminder. Prepare your home and practice the drill."
+    ],
+    "tech": [
+     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card shows the long-term average."
+    ],
+    "scale": false
+   },
    "health": {
     "title": "Connection (LIVE / OFFLINE)",
     "short": "This tells if the app gets new readings.",
@@ -326,6 +342,23 @@
     ],
     "tech": [
      "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
+    ],
+    "scale": false
+   },
+   "estimator": {
+    "title": "Expected shaking estimator",
+    "short": "This tool estimates how strong the shaking can be in a town, for an earthquake that you describe.",
+    "body": [
+     "It is a 'what if' tool for planning and drills. It does not say that an earthquake will occur.",
+     "Type the magnitude, the depth and the place of the earthquake. Then select a town.",
+     "The answer is a range of PEIS levels. The range was correct for about 9 in 10 test reports.",
+     "The model often puts strong shaking too low. Prepare for the top of the range.",
+     "Do not use the answer to tell people that they are safe. Follow PHIVOLCS and your local disaster office.",
+     "The tool does not save the numbers. It has no connection to the alarm."
+    ],
+    "tech": [
+     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
+     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
     ],
     "scale": false
    }
@@ -540,6 +573,21 @@
     ],
     "scale": false
    },
+   "outlook": {
+    "title": "Seismic activity outlook",
+    "short": "Kini nga card nagpakita kung unsa kasagad ang linog duol kanato sa nangaging mga tuig.",
+    "body": [
+     "Giihap namo ang mga semana nga adunay linog nga magnitude 5 o labaw pa. Ang listahan gikan sa PHIVOLCS.",
+     "Mga 3 sa matag 10 ka semana ang adunay ingon niini. Naandan kini sa atong rehiyon.",
+     "Ang numero wala magsulti kung unsay mahitabo karong semanaha. Walay makatagna sa linog.",
+     "Wala mogamit ang card sa live nga mga reading. Dili kini mausab kung mouyog ang yuta.",
+     "Gamita kini isip pahinumdom. Andama ang inyong balay ug praktisa ang drill."
+    ],
+    "tech": [
+     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card shows the long-term average."
+    ],
+    "scale": false
+   },
    "health": {
     "title": "Koneksyon (LIVE / OFFLINE)",
     "short": "Kini nagsulti kung nakadawat ba ang app og bag-ong mga reading.",
@@ -601,6 +649,23 @@
     ],
     "tech": [
      "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
+    ],
+    "scale": false
+   },
+   "estimator": {
+    "title": "Expected shaking estimator",
+    "short": "This tool estimates how strong the shaking can be in a town, for an earthquake that you describe.",
+    "body": [
+     "It is a 'what if' tool for planning and drills. It does not say that an earthquake will occur.",
+     "Type the magnitude, the depth and the place of the earthquake. Then select a town.",
+     "The answer is a range of PEIS levels. The range was correct for about 9 in 10 test reports.",
+     "The model often puts strong shaking too low. Prepare for the top of the range.",
+     "Do not use the answer to tell people that they are safe. Follow PHIVOLCS and your local disaster office.",
+     "The tool does not save the numbers. It has no connection to the alarm."
+    ],
+    "tech": [
+     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
+     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
     ],
     "scale": false
    }
@@ -815,6 +880,21 @@
     ],
     "scale": false
    },
+   "outlook": {
+    "title": "Seismic activity outlook",
+    "short": "Ipinapakita ng card na ito kung gaano kadalas ang lindol malapit sa atin sa mga nakaraang taon.",
+    "body": [
+     "Binilang namin ang mga linggo na may lindol na magnitude 5 o mas malakas. Galing sa PHIVOLCS ang listahan.",
+     "Mga 3 sa bawat 10 linggo ang mayroon nito. Karaniwan ito sa ating rehiyon.",
+     "Hindi sinasabi ng numero kung ano ang mangyayari ngayong linggo. Walang makakahula ng lindol.",
+     "Hindi gumagamit ang card ng mga live na reading. Hindi ito nagbabago kapag yumayanig ang lupa.",
+     "Gamitin ito bilang paalala. Ihanda ang inyong bahay at mag-ensayo ng drill."
+    ],
+    "tech": [
+     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card shows the long-term average."
+    ],
+    "scale": false
+   },
    "health": {
     "title": "Koneksyon (LIVE / OFFLINE)",
     "short": "Sinasabi nito kung nakakatanggap ang app ng mga bagong reading.",
@@ -878,6 +958,23 @@
      "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
     ],
     "scale": false
+   },
+   "estimator": {
+    "title": "Expected shaking estimator",
+    "short": "This tool estimates how strong the shaking can be in a town, for an earthquake that you describe.",
+    "body": [
+     "It is a 'what if' tool for planning and drills. It does not say that an earthquake will occur.",
+     "Type the magnitude, the depth and the place of the earthquake. Then select a town.",
+     "The answer is a range of PEIS levels. The range was correct for about 9 in 10 test reports.",
+     "The model often puts strong shaking too low. Prepare for the top of the range.",
+     "Do not use the answer to tell people that they are safe. Follow PHIVOLCS and your local disaster office.",
+     "The tool does not save the numbers. It has no connection to the alarm."
+    ],
+    "tech": [
+     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
+     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
+    ],
+    "scale": false
    }
   }
  },
@@ -897,6 +994,13 @@
    "hero.danger.text": "DROP, COVER and HOLD ON. When the shaking stops, go calmly to an open area.",
    "hero.noReading": "No live reading",
    "notice.felt": "Shaking felt",
+   "outlook.sub": "Usual earthquake activity in our region",
+   "outlook.count": "From {from} to {to}, about {n} in every 10 weeks had an earthquake of magnitude {mag} or more, in or near the Davao Region.",
+   "outlook.key": "Each box is one week.",
+   "outlook.felt": "Many of them did not feel strong to people.",
+   "outlook.pattern": "This is a pattern from past records. It is not a prediction. No one can predict the date, place or strength of an earthquake. For official information, follow PHIVOLCS.",
+   "outlook.ready": "Be ready on any day.",
+   "outlook.do": "Know the safe places in your home. Practice DROP, COVER and HOLD ON.",
    "lead": "Live readings of ground shaking from the sensor in this area. Push (i) next to an item to learn what it means.",
    "help": "Help & terms",
    "hero.kicker": "Right now",
@@ -959,6 +1063,13 @@
    "hero.danger.text": "DROP, COVER and HOLD ON. Kung mohunong na ang pag-uyog, hinay-hinay nga adto sa bukas nga lugar.",
    "hero.noReading": "Walay live nga reading",
    "notice.felt": "Gibati ang pag-uyog",
+   "outlook.sub": "Ang naandan nga mga linog sa atong rehiyon",
+   "outlook.count": "Gikan sa {from} hangtod sa {to}, mga {n} sa matag 10 ka semana ang adunay linog nga magnitude {mag} o labaw pa, sulod o duol sa Davao Region.",
+   "outlook.key": "Ang matag kahon usa ka semana.",
+   "outlook.felt": "Daghan niini ang wala kaayo mabati og kusog sa mga tawo.",
+   "outlook.pattern": "Sumbanan kini gikan sa nangaging mga rekord. Dili kini panagna. Walay makatagna sa petsa, lugar o kakusog sa linog. Para sa opisyal nga impormasyon, sunda ang PHIVOLCS.",
+   "outlook.ready": "Pangandam sa bisan unsang adlawa.",
+   "outlook.do": "Hibaloi ang luwas nga mga lugar sa inyong balay. Praktisa ang DROP, COVER and HOLD ON.",
    "hero.kicker": "Karon",
    "alert.away": "Paglayo sa mga bintana, estante ug bug-at nga butang.",
    "alert.after": "Kung mohunong na ang pag-uyog, hinay-hinay nga adto sa bukas nga lugar.",
@@ -1022,6 +1133,13 @@
    "hero.danger.text": "DROP, COVER and HOLD ON. Kapag tumigil na ang pagyanig, mahinahong pumunta sa bukas na lugar.",
    "hero.noReading": "Walang live na reading",
    "notice.felt": "Naramdaman ang pagyanig",
+   "outlook.sub": "Ang karaniwang mga lindol sa ating rehiyon",
+   "outlook.count": "Mula {from} hanggang {to}, mga {n} sa bawat 10 linggo ang may lindol na magnitude {mag} o mas malakas, sa loob o malapit sa Davao Region.",
+   "outlook.key": "Isang linggo ang bawat kahon.",
+   "outlook.felt": "Marami sa mga ito ang hindi gaanong malakas na naramdaman ng mga tao.",
+   "outlook.pattern": "Ito ay padron mula sa mga nakaraang rekord. Hindi ito prediksiyon. Walang makakahula sa petsa, lugar o lakas ng lindol. Para sa opisyal na impormasyon, sundin ang PHIVOLCS.",
+   "outlook.ready": "Maging handa sa anumang araw.",
+   "outlook.do": "Alamin ang mga ligtas na lugar sa inyong bahay. Mag-ensayo ng DROP, COVER and HOLD ON.",
    "hero.kicker": "Ngayon",
    "alert.away": "Lumayo sa mga bintana, estante at mabibigat na bagay.",
    "alert.after": "Kapag tumigil na ang pagyanig, mahinahong pumunta sa bukas na lugar.",

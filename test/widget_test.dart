@@ -5,6 +5,7 @@ import 'package:seismic_app/core/providers/seismic_provider.dart';
 import 'package:seismic_app/features/dashboard/widgets/seismograph_panel.dart';
 import 'package:seismic_app/features/dashboard/widgets/trace_chart.dart';
 import 'package:seismic_app/features/help/help_sheet.dart';
+import 'package:seismic_app/core/utils/shaking.dart';
 import 'package:seismic_app/i18n/app_texts.dart';
 import 'package:seismic_app/main.dart';
 
@@ -30,6 +31,7 @@ void main() {
       );
     }
     await AppTexts.load();
+    await ShakingModel.load();
     sensor = FakeSensor();
     lang = LangController();
   });
@@ -269,6 +271,11 @@ void main() {
       await tester.tap(find.text('Analytics'));
       await tester.pump();
       expect(find.text('Average PGA'), findsOne);
+      await tester.scrollUntilVisible(
+        find.text('Seismic Activity Outlook'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Events'));
       await tester.pump();
       expect(find.text('PEIS IV · Moderately Strong'), findsOne);
