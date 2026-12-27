@@ -38,5 +38,6 @@ BSIT capstone, Davao Oriental State University – Banaybanay Extension Campus: 
 - **Don't commit or push** unless the user asks.
 - **Live Seismograph** (2026-12-26): the node's waveform from `/wave`; `lib/models/wave.dart` is the twin of the web's `src/lib/wave.ts`, `trace_chart.dart` of the node's `TraceChart.js`: keep them in step.
 - **Notification icon:** `drawable/ic_stat_quake`, kept by `res/raw/keep.xml`. Images named only in Dart are removed from release builds.
+- **Admin pages (2026-12-27):** copy the node's own admin page (`SIM/web/ui`), never the other way. Data from `/nodeAdmin`, `/nodeLabel`, `/locations` (`models/node_report.dart`, `services/node_admin_service.dart`). `services/location_changes.dart` is the twin of the web's `src/lib/locations.ts`. `test/node_report_fixture.json` is a real report used only by tests.
 - **Announcements:** one format shared with the web app since 2026-12-26 (`lib/services/announcement_changes.dart`, twin of the web's `src/lib/announcements.ts`). See the contract. Admin login: username `SIM` = `admin@seismic.app` (`admin_auth_service.dart`), never a password in the code.
 - **Later, planned:** battery/solar and push alarms through new contract fields.

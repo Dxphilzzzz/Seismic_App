@@ -1,6 +1,6 @@
 # Firebase contract: seismic node ↔ web app ↔ mobile app
 
-**Identical copies live in all three repos:** `SIM/` (the Orange Pi node), `Seismic-web/`, `Seismic_App/`. When you change one, copy it to the other two. Last updated **2026-12-26**.
+**Identical copies live in all three repos:** `SIM/` (the Orange Pi node), `Seismic-web/`, `Seismic_App/`. When you change one, copy it to the other two. Last updated **2026-12-27**.
 
 Project `seismic-monitoring-system`, Realtime Database
 `https://seismic-monitoring-system-default-rtdb.asia-southeast1.firebasedatabase.app`.
@@ -13,6 +13,9 @@ Project `seismic-monitoring-system`, Realtime Database
 | `/wave/{s000…s299}` | the node (the live waveform, last 10 min; needs `firebase.send_wave`) | web `useWave.ts`, mobile `wave_provider.dart` |
 | `/events/{start}` | the node (one per detected event, since 2026-12-16; needs `firebase.send_pga_events`) | web `useEvents.ts` (`NEXT_PUBLIC_FIREBASE_EVENTS_PATH`, default `/events`); mobile `FirebaseSensorService` (newest 200, since 2026-12-24) |
 | `/sensors/{nodeId}` | the node (heartbeat, every 30 s) | web admin `useSensors.ts` (`SensorStatusPanel`, offline alerts) |
+| `/nodeAdmin/{nodeId}` | the node (its admin-page data; needs `firebase.send_admin`) | admins only: web `useNodeReport.ts`, mobile `node_admin_service.dart` |
+| `/nodeLabel/{nodeId}` | the node (the location chosen on its own admin page) | web `useLocations.ts`, mobile `FirebaseSensorService` |
+| `/locations` | web admin, mobile admin | web `useLocations.ts`, mobile `FirebaseSensorService` |
 | `/announcements`, `/announcementLogs`, `/activityLogs` | web admin, mobile admin (shared format, see below) | web, mobile |
 | `/alerts` | web admin | web |
 | `seismic/history`, `seismic/live` | the OLD ESP32 firmware only | **nobody**: legacy data with broken timestamps (ms since boot, or negative). Safe to delete; a backup is `SIM/seismic-monitoring-system-default-rtdb-export.json` |
@@ -88,6 +91,29 @@ The node's own 0.1–25 Hz X/Y/Z at ~50 samples/s (what its dashboard draws), on
     firmware       : string   # "OPi-ADXL355"
 ```
 
+## `/nodeAdmin`, `/nodeLabel`, `/locations`: the admin pages of the website and the mobile app (LIVE since 2026-12-27)
+
+The admin pages of the website and the mobile app copy the node's own admin page (the node is the reference).
+
+```
+/nodeAdmin/banaybanay-01          # admins only; exactly 4 fields
+    updated : number   # epoch ms of `status`
+    status  : string   # JSON of the node's GET /api/status, every 30 s (without the account email)
+    specs   : string   # JSON of GET /api/admin/specs, every 10 min
+    summary : string   # JSON {now, day[31], month[], year[]} of GET /api/summary, every 10 min
+/nodeLabel/banaybanay-01          # public
+    name, place : string
+/locations                        # public read, admin write
+    saved/{pushId} : { name (1-60), place (1-80) }
+    current : string   # a key of `saved`; missing = show /nodeLabel
+```
+
+- **Written by** `SIM/uplink/report.py` (about 10 KB in full, 2 KB per 30 s). JSON strings because the database drops null values. A refusal never stops the readings.
+- The website and the mobile app share one public location: choosing it in either changes both. It is separate from the node's: the node's dashboard keeps its own label. Write code: `Seismic-web/src/lib/locations.ts` = `Seismic_App/lib/services/location_changes.dart`; keep them in step.
+- `/activityLogs` `type` also accepts `location_changed`.
+- **ON since 2026-12-27** (backup of the rules before it: `C:\keys\rules-backup-2026-12-27.json`). To set it up again, in this order: (1) publish `Seismic_App/database.rules.json`, (2) deploy the web app, (3) `send_admin: true` in `SIM/config.yaml`, deploy the node. Any wrong order only means empty panels.
+- Tested 2026-12-27 on the emulator: 36/36 rules checks.
+
 ## Accounts and claims
 
 | Account | Claim | Created by | Used by |
@@ -122,6 +148,9 @@ Tested on the local Database emulator: 46/46 checks (the node's writes, both app
 | `/wave` | public | `sensor` claim only, exactly 4 fields, slots `s000`–`s299` (**published 2026-12-26**, backup of the rules before it: `C:\keys\rules-backup-2026-12-26.json`) |
 | `/events` | public | `sensor` claim only, exactly 9 fields, `end ≥ start`, `start` ≤ server time + 5 min, no deletes (added 2026-12-16, **published 2026-12-18**) |
 | `/sensors` | public | `sensor` claim only, exactly 6 fields |
+| `/nodeAdmin` | `admin` claim | `sensor` claim only, exactly 4 fields (published 2026-12-27) |
+| `/nodeLabel` | public | `sensor` claim only (published 2026-12-27) |
+| `/locations` | public | `admin` claim (published 2026-12-27) |
 | `/seismic` (old ESP32) | `admin` claim | nobody |
 | `/announcements` | public (mobile drafts too: the web dashboard's query reads all) | `admin` claim; the shared format (the older ones are still accepted), fields checked, `createdBy` = own email, `createdAt` never changes |
 | `/announcementLogs` | `admin` | `admin`, append-only, `actorUid` = own uid |

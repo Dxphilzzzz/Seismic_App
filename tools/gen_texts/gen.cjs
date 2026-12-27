@@ -12,6 +12,9 @@ const LANGS = ["en", "ceb", "fil"];
 // Terms that the app shows in Help & terms, in this order.
 const ORDER = ["guide", "peis", "pga", "gal", "seismograph", "bandpass", "alarm", "event", "peak", "events", "total", "axes", "trend", "analytics", "health"];
 
+// Terms of the admin pages: opened with their own (i), not listed as chips.
+const ADMIN = ["nodeStatus", "location", "specs", "summary"];
+
 // "page" / "website" -> "app" (all languages), after the web's own sentence swaps.
 const webSwap = new Map(d.web.WEB_REPLACE);
 const toApp = (v) => {
@@ -88,7 +91,7 @@ for (const l of ["ceb", "fil"]) fixAlarm(TR[l].alarm.body, l);
 const out = { order: ORDER, felt: d.FELT, terms: {}, dict: {} };
 for (const l of LANGS) {
   out.terms[l] = {};
-  for (const k of ORDER) {
+  for (const k of [...ORDER, ...ADMIN]) {
     const en = TERMS[k];
     const local = l === "en" ? {} : TR[l]?.[k] ?? {};
     out.terms[l][k] = { ...en, ...local, tech: en.tech ?? [], scale: Boolean(en.scale) };

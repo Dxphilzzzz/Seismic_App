@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../models/node_place.dart';
 import '../../models/seismic_data.dart';
 import '../../services/sensor_service.dart';
 import '../utils/intensity.dart';
@@ -49,6 +50,7 @@ class SeismicProvider with ChangeNotifier {
 
   final List<SeismicData> _history = [];
   List<SeismicEvent> _events = [];
+  NodeLocations _locations = const NodeLocations();
   bool _isConnected = false;
   bool _eventsLoaded = false;
   String? _sensorError;
@@ -78,6 +80,10 @@ class SeismicProvider with ChangeNotifier {
       _sensorService.eventsStream.listen((events) {
         _events = events;
         _eventsLoaded = true;
+        notifyListeners();
+      }),
+      _sensorService.locationsStream.listen((locations) {
+        _locations = locations;
         notifyListeners();
       }),
       _sensorService.connectionStream.listen((connected) {
@@ -126,6 +132,9 @@ class SeismicProvider with ChangeNotifier {
   SeismicEvent? get lastEvent => _events.isEmpty ? null : _events.last;
   SeismicEvent? get strongestEvent =>
       _events.isEmpty ? null : _events.reduce((a, b) => b.pga > a.pga ? b : a);
+
+  /// The node's public name and place.
+  NodeLocations get locations => _locations;
 
   bool get isConnected => _isConnected;
   String? get sensorError => _sensorError;

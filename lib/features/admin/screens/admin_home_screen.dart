@@ -1,16 +1,25 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/firebase/firebase_configuration.dart';
 import '../../../core/providers/seismic_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../models/node_report.dart';
 import '../../../services/admin_auth_service.dart';
+import '../../../services/node_admin_service.dart';
+import '../../../shared/widgets/location_chip.dart';
 import '../../analytics/screens/analytics_screen.dart';
+import '../../dashboard/widgets/kpi_grid.dart';
 import '../../history/screens/history_screen.dart';
-import 'admin_announcement_logs_screen.dart';
+import '../widgets/node_status_panel.dart';
+import 'admin_activities_screen.dart';
 import 'admin_dashboard_screen.dart';
-import 'admin_sensor_status_screen.dart';
+import 'admin_location_screen.dart';
+import 'admin_periods_screen.dart';
+import 'admin_specs_screen.dart';
 
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
@@ -20,6 +29,9 @@ class AdminHomeScreen extends StatefulWidget {
 }
 
 class _AdminHomeScreenState extends State<AdminHomeScreen> {
+  final _node = NodeAdminService();
+  final _report = ValueNotifier(const NodeReportState.loading());
+  StreamSubscription<NodeReport?>? _reportSubscription;
   bool _isCheckingAccess = true;
   String? _accessError;
 
@@ -29,10 +41,25 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     _verifyAccess();
   }
 
+  @override
+  void dispose() {
+    _reportSubscription?.cancel();
+    _report.dispose();
+    super.dispose();
+  }
+
   Future<void> _verifyAccess() async {
     try {
       await AdminAuthService().verifyCurrentAdmin();
-      if (mounted) setState(() => _isCheckingAccess = false);
+      if (!mounted) return;
+      _reportSubscription = _node.watchReport().listen(
+        (report) => _report.value = NodeReportState(report),
+        onError: (Object error) {
+          debugPrint('Node report: $error');
+          _report.value = const NodeReportState(null);
+        },
+      );
+      setState(() => _isCheckingAccess = false);
     } on FirebaseAuthException catch (error) {
       if (mounted) {
         setState(() {
@@ -52,6 +79,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
 
   Future<void> _signOut() async {
     try {
+      // The rules refuse the report after signing out.
+      await _reportSubscription?.cancel();
       await AdminAuthService().signOut();
       if (mounted) Navigator.of(context).pop();
     } on FirebaseAuthException catch (error) {
@@ -63,10 +92,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _openPage(Widget page) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   @override
@@ -101,7 +126,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin dashboard'),
+        title: const Text('Operations dashboard'),
         actions: [
           IconButton(
             tooltip: 'Sign out',
@@ -110,142 +135,113 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            'Monitoring overview',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+      body: AdminOverview(
+        report: _report,
+        pages: [
+          AdminPage(
+            'Node location',
+            'Name and place shown to the public',
+            Icons.location_on_outlined,
+            (_) => AdminLocationScreen(
+              onSelect: _node.selectLocation,
+              onAdd: _node.addLocation,
+              onRemove: _node.removeLocation,
+            ),
           ),
-          const SizedBox(height: 14),
-          _buildLiveSummary(),
-          const SizedBox(height: 18),
-          Text(
-            'Admin pages',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          AdminPage(
+            'Specifications',
+            'The 11 expert requirements',
+            Icons.checklist_rounded,
+            (_) => AdminSpecsScreen(report: _report),
           ),
-          const SizedBox(height: 10),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 600 ? 3 : 2;
-              return GridView.count(
-                crossAxisCount: columns,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: columns == 2 ? 1.65 : 1.8,
-                children: [
-                  _AdminPageCard(
-                    title: 'Analytics',
-                    subtitle: 'PGA and event counts',
-                    icon: Icons.analytics_outlined,
-                    onTap: () => _openPage(const AnalyticsScreen()),
-                  ),
-                  _AdminPageCard(
-                    title: 'Events',
-                    subtitle: 'Detected earthquakes',
-                    icon: Icons.table_rows_outlined,
-                    onTap: () => _openPage(const HistoryScreen()),
-                  ),
-                  _AdminPageCard(
-                    title: 'Announcements',
-                    subtitle: 'Create and publish notices',
-                    icon: Icons.campaign_outlined,
-                    onTap: () => _openPage(const AdminAnnouncementsScreen()),
-                  ),
-                  _AdminPageCard(
-                    title: 'Announcement logs',
-                    subtitle: 'Review admin activity',
-                    icon: Icons.history,
-                    onTap: () => _openPage(const AdminAnnouncementLogsScreen()),
-                  ),
-                  _AdminPageCard(
-                    title: 'Sensor status',
-                    subtitle: 'Device and stream health',
-                    icon: Icons.memory_rounded,
-                    onTap: () => _openPage(const AdminSensorStatusScreen()),
-                  ),
-                ],
-              );
-            },
+          AdminPage(
+            'Period comparison',
+            'Days, months and years',
+            Icons.calendar_month_outlined,
+            (_) => AdminPeriodsScreen(report: _report),
+          ),
+          AdminPage(
+            'Analytics',
+            'PGA and event counts',
+            Icons.analytics_outlined,
+            (_) => const AnalyticsScreen(),
+          ),
+          AdminPage(
+            'Events',
+            'Detected earthquakes',
+            Icons.table_rows_outlined,
+            (_) => const HistoryScreen(),
+          ),
+          AdminPage(
+            'Announcements',
+            'Create and publish notices',
+            Icons.campaign_outlined,
+            (_) => const AdminAnnouncementsScreen(),
+          ),
+          AdminPage(
+            'Activities',
+            'Recent admin actions',
+            Icons.history,
+            (_) => AdminActivitiesScreen(watch: _node.watchActivities),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildLiveSummary() {
-    return Consumer<SeismicProvider>(
-      builder: (context, provider, child) {
-        final reading = provider.currentData;
-        final isAvailable = provider.isSensorAvailable;
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      isAvailable
-                          ? Icons.cloud_done_outlined
-                          : Icons.cloud_off_outlined,
-                      color: isAvailable
-                          ? AppColors.normalGreen
-                          : AppColors.secondaryText,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        isAvailable
-                            ? 'Sensor stream active'
-                            : 'Sensor stream waiting for recent readings',
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  reading == null
-                      ? '${provider.historicalData.length} readings loaded'
-                      : 'Latest: ${reading.peisInfo?.label ?? 'no PGA'} · ${reading.pga?.toStringAsFixed(2) ?? '-'} gal · ${provider.historicalData.length} readings loaded',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Source: ${provider.sensorSource}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                if (provider.sensorError != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'Sensor error: ${provider.sensorError}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-                if (!FirebaseConfiguration.isConfigured) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'Firebase is not configured; shared admin features are unavailable.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+class AdminPage {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final WidgetBuilder builder;
+  const AdminPage(this.title, this.subtitle, this.icon, this.builder);
+}
+
+/// The admin home, in the order of the node's own admin page: location, key
+/// numbers, node status; the larger panels are pages.
+class AdminOverview extends StatelessWidget {
+  final ValueListenable<NodeReportState> report;
+  final List<AdminPage> pages;
+  const AdminOverview({super.key, required this.report, required this.pages});
+
+  @override
+  Widget build(BuildContext context) {
+    final error = context.select<SeismicProvider, String?>(
+      (p) => p.sensorError,
+    );
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const LocationChip(),
+        if (error != null) ...[
+          Text(
+            'Sensor error: $error',
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-        );
-      },
+          const SizedBox(height: 12),
+        ],
+        const KpiGrid(admin: true),
+        const SizedBox(height: 18),
+        ValueListenableBuilder(
+          valueListenable: report,
+          builder: (_, state, _) => NodeStatusPanel(state),
+        ),
+        const SizedBox(height: 8),
+        const PanelTitle('Admin pages'),
+        const SizedBox(height: 10),
+        TwoColumns([
+          for (final page in pages)
+            _AdminPageCard(
+              title: page.title,
+              subtitle: page.subtitle,
+              icon: page.icon,
+              onTap: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: page.builder)),
+            ),
+        ]),
+      ],
     );
   }
 }
@@ -279,18 +275,11 @@ class _AdminPageCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: Theme.of(
                   context,
                 ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
         ),

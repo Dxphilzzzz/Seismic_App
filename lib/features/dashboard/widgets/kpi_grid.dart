@@ -6,9 +6,11 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/format.dart';
 import '../../../shared/widgets/stat_card.dart';
 
-/// The same four cards as the node's public page and the web app.
+/// The same cards as the node's dashboard and the web app: four on the public
+/// page, six for administrators.
 class KpiGrid extends StatelessWidget {
-  const KpiGrid({super.key});
+  final bool admin;
+  const KpiGrid({super.key, this.admin = false});
 
   @override
   Widget build(BuildContext context) {
@@ -16,9 +18,10 @@ class KpiGrid extends StatelessWidget {
     final peis = provider.currentPeis;
     final pga = provider.isSensorAvailable ? provider.currentData?.pga : null;
     final top = provider.strongestEvent;
+    final last = provider.lastEvent;
     final live = provider.isSensorAvailable;
     return StatGrid(
-      wideColumns: 4,
+      wideColumns: admin ? 3 : 4,
       stats: [
         Stat(
           'Current Intensity',
@@ -50,6 +53,26 @@ class KpiGrid extends StatelessWidget {
           top?.peisInfo.color ?? AppColors.secondaryText,
           info: 'peak',
         ),
+        if (admin) ...[
+          Stat(
+            'Total Events',
+            provider.eventsLoaded ? '${provider.events.length}' : '-',
+            'Detected by the node',
+            Icons.storage_rounded,
+            AppColors.primaryBlue,
+            info: 'events',
+          ),
+          Stat(
+            'Last Event',
+            last == null ? '-' : formatTime(last.start),
+            last == null
+                ? 'No events recorded'
+                : '${formatDate(last.start)} · ${last.peisInfo.label}',
+            Icons.schedule_rounded,
+            AppColors.accent,
+            info: 'event',
+          ),
+        ],
         Stat(
           'System Health',
           live ? 'ONLINE' : 'OFFLINE',

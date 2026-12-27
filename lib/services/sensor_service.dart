@@ -1,3 +1,4 @@
+import '../models/node_place.dart';
 import '../models/seismic_data.dart';
 
 /// Where the readings come from. The app has one real source, Firebase
@@ -20,6 +21,9 @@ abstract class SensorService {
   /// The /wave records (see models/wave.dart) whose first sample is at [from]
   /// (epoch ms) or later, then every new one. Downloads only while listened to.
   Stream<Object?> waveStream(int from);
+
+  /// The node's public name and place (/locations and /nodeLabel).
+  Stream<NodeLocations> get locationsStream;
   String get sourceLabel;
 
   /// Does the phone reach the internet at all (not only this server)?

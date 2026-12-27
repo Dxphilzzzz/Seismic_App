@@ -6,6 +6,7 @@ import '../../../core/providers/seismic_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../i18n/app_texts.dart';
 import '../../../shared/widgets/language_menu.dart';
+import '../../../shared/widgets/location_chip.dart';
 import '../../announcements/widgets/announcement_feed.dart';
 import '../../help/help_sheet.dart';
 import '../../offline/offline_screen.dart';
@@ -38,6 +39,7 @@ class DashboardScreen extends StatelessWidget {
         builder: (context) => ListView(
           padding: const EdgeInsets.all(UiConstants.defaultPadding),
           children: [
+            const LocationChip(),
             // "Right now" needs a live reading, not a past one.
             if (context.select<SeismicProvider, bool>(
               (p) => p.isSensorAvailable,

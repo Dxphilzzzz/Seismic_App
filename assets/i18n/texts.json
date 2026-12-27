@@ -277,6 +277,57 @@
      "OFFLINE when Firebase is not connected, or the newest reading in /readings is more than 60 s old (or in the future) by the server's clock. Checked every 5 s."
     ],
     "scale": false
+   },
+   "nodeStatus": {
+    "title": "Node status",
+    "short": "The condition of the sensor, the small computer and the network.",
+    "body": [
+     "ADXL355: the sensor. It shows how many readings it makes each second, and any lost readings.",
+     "Orange Pi: the small computer. It shows temperature, memory, storage and the time since start.",
+     "Access point and time: the Wi-Fi for the local app, the connected phones and the clock.",
+     "The clock must be correct. Then the times of readings and events are correct."
+    ],
+    "tech": [
+     "From the node's report in Firebase (/nodeAdmin, every 30 s, admins only): the same data as /api/status on the node. UNREACHABLE = no report for 100 s."
+    ],
+    "scale": false
+   },
+   "location": {
+    "title": "Node location",
+    "short": "The place name that the public app shows.",
+    "body": [
+     "Select a saved place name, or add a new one.",
+     "This changes only the label. It does not move the sensor."
+    ],
+    "tech": [],
+    "scale": false
+   },
+   "specs": {
+    "title": "Specifications & requirements",
+    "short": "How this node compares with the 11 expert requirements.",
+    "body": [
+     "PASS: the node meets the requirement.",
+     "GAP: the hardware cannot meet it. For example, the ADXL355 has a 20-bit converter, not 24-bit.",
+     "PENDING: nobody tested it yet. REVIEW: a person must check it."
+    ],
+    "tech": [
+     "From the node's report in Firebase (every 10 min): live sensor state, the noise and timing test results, NTP/GPS state, network link speed, FTP/SSH."
+    ],
+    "scale": false
+   },
+   "summary": {
+    "title": "Period comparison",
+    "short": "This table compares days, months or years.",
+    "body": [
+     "Recording: the part of the period when the sensor operated. After a power cut, it is less than 100 %.",
+     "Per 30 days: the number of events for 30 days of recording. This lets you compare periods that had stops.",
+     "W / M / S: events with the labels WEAK, MODERATE and STRONG from the apps.",
+     "Noise: the usual small shaking, for example from traffic and wind."
+    ],
+    "tech": [
+     "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
+    ],
+    "scale": false
    }
   },
   "ceb": {
@@ -499,6 +550,57 @@
     ],
     "tech": [
      "OFFLINE when Firebase is not connected, or the newest reading in /readings is more than 60 s old (or in the future) by the server's clock. Checked every 5 s."
+    ],
+    "scale": false
+   },
+   "nodeStatus": {
+    "title": "Node status",
+    "short": "The condition of the sensor, the small computer and the network.",
+    "body": [
+     "ADXL355: the sensor. It shows how many readings it makes each second, and any lost readings.",
+     "Orange Pi: the small computer. It shows temperature, memory, storage and the time since start.",
+     "Access point and time: the Wi-Fi for the local app, the connected phones and the clock.",
+     "The clock must be correct. Then the times of readings and events are correct."
+    ],
+    "tech": [
+     "From the node's report in Firebase (/nodeAdmin, every 30 s, admins only): the same data as /api/status on the node. UNREACHABLE = no report for 100 s."
+    ],
+    "scale": false
+   },
+   "location": {
+    "title": "Node location",
+    "short": "The place name that the public app shows.",
+    "body": [
+     "Select a saved place name, or add a new one.",
+     "This changes only the label. It does not move the sensor."
+    ],
+    "tech": [],
+    "scale": false
+   },
+   "specs": {
+    "title": "Specifications & requirements",
+    "short": "How this node compares with the 11 expert requirements.",
+    "body": [
+     "PASS: the node meets the requirement.",
+     "GAP: the hardware cannot meet it. For example, the ADXL355 has a 20-bit converter, not 24-bit.",
+     "PENDING: nobody tested it yet. REVIEW: a person must check it."
+    ],
+    "tech": [
+     "From the node's report in Firebase (every 10 min): live sensor state, the noise and timing test results, NTP/GPS state, network link speed, FTP/SSH."
+    ],
+    "scale": false
+   },
+   "summary": {
+    "title": "Pagkumpara sa panahon",
+    "short": "Kini nga talaan nagkumpara sa mga adlaw, bulan o tuig.",
+    "body": [
+     "Recording: ang bahin sa panahon nga naglihok ang sensor. Human sa brownout, ubos kini sa 100 %.",
+     "Per 30 days: ang gidaghanon sa event para sa 30 ka adlaw nga recording. Busa makumpara nimo ang mga panahon nga adunay paghunong.",
+     "W / M / S: mga event nga adunay label nga WEAK, MODERATE ug STRONG gikan sa mga app.",
+     "Noise: ang naandan nga gamay nga pag-uyog, pananglitan gikan sa trapiko ug hangin."
+    ],
+    "tech": [
+     "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
     ],
     "scale": false
    }
@@ -725,6 +827,57 @@
      "OFFLINE when Firebase is not connected, or the newest reading in /readings is more than 60 s old (or in the future) by the server's clock. Checked every 5 s."
     ],
     "scale": false
+   },
+   "nodeStatus": {
+    "title": "Node status",
+    "short": "The condition of the sensor, the small computer and the network.",
+    "body": [
+     "ADXL355: the sensor. It shows how many readings it makes each second, and any lost readings.",
+     "Orange Pi: the small computer. It shows temperature, memory, storage and the time since start.",
+     "Access point and time: the Wi-Fi for the local app, the connected phones and the clock.",
+     "The clock must be correct. Then the times of readings and events are correct."
+    ],
+    "tech": [
+     "From the node's report in Firebase (/nodeAdmin, every 30 s, admins only): the same data as /api/status on the node. UNREACHABLE = no report for 100 s."
+    ],
+    "scale": false
+   },
+   "location": {
+    "title": "Node location",
+    "short": "The place name that the public app shows.",
+    "body": [
+     "Select a saved place name, or add a new one.",
+     "This changes only the label. It does not move the sensor."
+    ],
+    "tech": [],
+    "scale": false
+   },
+   "specs": {
+    "title": "Specifications & requirements",
+    "short": "How this node compares with the 11 expert requirements.",
+    "body": [
+     "PASS: the node meets the requirement.",
+     "GAP: the hardware cannot meet it. For example, the ADXL355 has a 20-bit converter, not 24-bit.",
+     "PENDING: nobody tested it yet. REVIEW: a person must check it."
+    ],
+    "tech": [
+     "From the node's report in Firebase (every 10 min): live sensor state, the noise and timing test results, NTP/GPS state, network link speed, FTP/SSH."
+    ],
+    "scale": false
+   },
+   "summary": {
+    "title": "Paghahambing ng panahon",
+    "short": "Inihahambing ng talaang ito ang mga araw, buwan o taon.",
+    "body": [
+     "Recording: ang bahagi ng panahon na gumagana ang sensor. Pagkatapos ng brownout, mas mababa ito sa 100 %.",
+     "Per 30 days: ang bilang ng event para sa 30 araw ng recording. Kaya maihahambing mo ang mga panahong may paghinto.",
+     "W / M / S: mga event na may label na WEAK, MODERATE at STRONG mula sa mga app.",
+     "Noise: ang karaniwang maliit na pagyanig, halimbawa mula sa trapiko at hangin."
+    ],
+    "tech": [
+     "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
+    ],
+    "scale": false
    }
   }
  },
@@ -744,7 +897,7 @@
    "hero.danger.text": "DROP, COVER and HOLD ON. When the shaking stops, go calmly to an open area.",
    "hero.noReading": "No live reading",
    "notice.felt": "Shaking felt",
-   "lead": "Live readings of ground shaking from the sensor in Banaybanay, Davao Oriental. Push (i) next to an item to learn what it means.",
+   "lead": "Live readings of ground shaking from the sensor in this area. Push (i) next to an item to learn what it means.",
    "help": "Help & terms",
    "hero.kicker": "Right now",
    "trace.hint": "Drag to look back · Pinch to zoom · Tap for values · Double-tap for live",
@@ -824,7 +977,7 @@
    "g.name": "Ngalan",
    "g.felt": "Unsay mabati sa tawo",
    "g.note": "Mga kolor niini nga talaan: berde I–III, dalag IV, kahel V–VI, pula VII–X. Magsugod ang alarma sa PEIS IV.",
-   "lead": "Live nga mga reading sa pag-uyog sa yuta gikan sa sensor sa Banaybanay, Davao Oriental. Pindota ang (i) tupad sa usa ka butang aron masayran ang kahulogan niini.",
+   "lead": "Live nga mga reading sa pag-uyog sa yuta gikan sa sensor niini nga lugar. Pindota ang (i) tupad sa usa ka butang aron masayran ang kahulogan niini.",
    "help": "Tabang ug mga pulong",
    "hero.nopga.title": "Naghulat sa datos sa intensity",
    "hero.nopga.text": "Online ang sensor. Wala pa kini nagpadala og intensity (PGA) niini nga app.",
@@ -887,7 +1040,7 @@
    "g.name": "Pangalan",
    "g.felt": "Ano ang nararamdaman ng tao",
    "g.note": "Mga kulay sa talaang ito: berde I–III, dilaw IV, kahel V–VI, pula VII–X. Nagsisimula ang alarma sa PEIS IV.",
-   "lead": "Live na mga reading ng pagyanig ng lupa mula sa sensor sa Banaybanay, Davao Oriental. Pindutin ang (i) sa tabi ng isang bagay para malaman ang kahulugan nito.",
+   "lead": "Live na mga reading ng pagyanig ng lupa mula sa sensor sa lugar na ito. Pindutin ang (i) sa tabi ng isang bagay para malaman ang kahulugan nito.",
    "help": "Tulong at mga termino",
    "hero.nopga.title": "Naghihintay ng datos ng intensity",
    "hero.nopga.text": "Online ang sensor. Hindi pa ito nagpapadala ng intensity (PGA) sa app na ito.",

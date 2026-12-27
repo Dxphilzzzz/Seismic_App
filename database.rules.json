@@ -121,6 +121,69 @@
         }
       }
     },
+    "nodeAdmin": {
+      ".read": "auth != null && auth.token.admin == true",
+      "$nodeId": {
+        ".write": "auth != null && auth.token.sensor == true && newData.exists()",
+        ".validate": "newData.hasChildren(['updated', 'status', 'specs', 'summary'])",
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 300000"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10000"
+        },
+        "specs": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20000"
+        },
+        "summary": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60000"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "nodeLabel": {
+      ".read": "true",
+      "$nodeId": {
+        ".write": "auth != null && auth.token.sensor == true && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'place'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+        },
+        "place": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "locations": {
+      ".read": "true",
+      "current": {
+        ".write": "auth != null && auth.token.admin == true",
+        ".validate": "newData.isString() && newData.parent().child('saved').child(newData.val()).exists()"
+      },
+      "saved": {
+        "$locationId": {
+          ".write": "auth != null && auth.token.admin == true",
+          ".validate": "newData.hasChildren(['name', 'place'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "place": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    },
     "seismic": {
       ".read": "auth != null && auth.token.admin == true"
     },
@@ -204,7 +267,7 @@
         ".write": "auth != null && auth.token.admin == true",
         ".validate": "newData.hasChildren(['type', 'message', 'timestamp', 'actor'])",
         "type": {
-          ".validate": "newData.val() == 'announcement_created' || newData.val() == 'announcement_updated' || newData.val() == 'announcement_removed'"
+          ".validate": "newData.val() == 'announcement_created' || newData.val() == 'announcement_updated' || newData.val() == 'announcement_removed' || newData.val() == 'location_changed'"
         },
         "message": {
           ".validate": "newData.isString() && newData.val().length <= 300"

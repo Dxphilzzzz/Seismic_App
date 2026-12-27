@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 
 import '../core/firebase/firebase_configuration.dart';
+import '../models/node_place.dart';
 import '../models/seismic_data.dart';
 import 'internet_check.dart' as net;
 import 'sensor_service.dart';
@@ -26,12 +28,16 @@ class FirebaseSensorService implements SensorService {
   final _eventsController = StreamController<List<SeismicEvent>>.broadcast();
   final _connectionController = StreamController<bool>.broadcast();
   final _offsetController = StreamController<Duration>.broadcast();
+  final _locationsController = StreamController<NodeLocations>.broadcast();
   final _errorController = StreamController<Object>.broadcast();
 
   StreamSubscription<DatabaseEvent>? _readingsSubscription;
   StreamSubscription<DatabaseEvent>? _eventsSubscription;
   StreamSubscription<DatabaseEvent>? _connectionSubscription;
   StreamSubscription<DatabaseEvent>? _offsetSubscription;
+  StreamSubscription<DatabaseEvent>? _labelSubscription;
+  StreamSubscription<DatabaseEvent>? _locationsSubscription;
+  NodeLocations _locations = const NodeLocations();
 
   @override
   Stream<SeismicData> get seismicStream => _seismicController.stream;
@@ -43,6 +49,8 @@ class FirebaseSensorService implements SensorService {
   Stream<Duration> get clockOffsetStream => _offsetController.stream;
   @override
   Stream<Object> get errorStream => _errorController.stream;
+  @override
+  Stream<NodeLocations> get locationsStream => _locationsController.stream;
   @override
   Stream<Object?> waveStream(int from) {
     final query = FirebaseDatabase.instance
@@ -103,6 +111,27 @@ class FirebaseSensorService implements SensorService {
         .limitToLast(eventsLimit)
         .onValue
         .listen(_onEvents, onError: _errorController.add);
+    // Only a label: a failure here must not look like a sensor problem.
+    void ignore(Object error) => debugPrint('Location: $error');
+    _labelSubscription = FirebaseDatabase.instance
+        .ref('nodeLabel')
+        .onValue
+        .listen(
+          (e) => _setLocations(_locations.withNodeLabel(e.snapshot.value)),
+          onError: ignore,
+        );
+    _locationsSubscription = FirebaseDatabase.instance
+        .ref('locations')
+        .onValue
+        .listen(
+          (e) => _setLocations(_locations.withLocations(e.snapshot.value)),
+          onError: ignore,
+        );
+  }
+
+  void _setLocations(NodeLocations locations) {
+    _locations = locations;
+    _locationsController.add(locations);
   }
 
   void _onReading(DatabaseEvent event) {
@@ -138,6 +167,8 @@ class FirebaseSensorService implements SensorService {
     _offsetSubscription?.cancel();
     _readingsSubscription?.cancel();
     _eventsSubscription?.cancel();
+    _labelSubscription?.cancel();
+    _locationsSubscription?.cancel();
     _connectionSubscription = null;
     _offsetSubscription = null;
     _readingsSubscription = null;

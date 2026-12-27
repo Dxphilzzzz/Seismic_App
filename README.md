@@ -14,7 +14,7 @@ The app reads `/readings` and `/events` from the same Realtime Database as the w
 
 ## Admin and announcements
 
-The System tab links to a Firebase administrator sign-in. After sign-in, the admin dashboard provides Analytics, Events, Announcements, Announcement history, and Sensor status pages. Admins can create, edit, publish, unpublish, or delete announcements. Each change and its audit entry are written atomically to Realtime Database; audit entries include the action, administrator, announcement, and timestamp and are append-only under the database rules. Published announcements appear live on the public dashboard and announcements page.
+The System tab links to a Firebase administrator sign-in. After sign-in, the admin dashboard copies the node's own admin page: Node Status, Node location, Specifications, Period comparison, Analytics, Events, Announcements and Activities. Admins can create, edit, publish, unpublish, or delete announcements. Each change and its audit entry are written atomically to Realtime Database; audit entries include the action, administrator, announcement, and timestamp and are append-only under the database rules. Published announcements appear live on the public dashboard and announcements page.
 
 Firebase Auth (Email/Password) and Realtime Database are required for these features. Create a local `firebase.env.json` in the project root using the Android app values from your Firebase project:
 

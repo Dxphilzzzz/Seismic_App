@@ -110,13 +110,15 @@ System tab ─► AdminLoginScreen ─► AdminAuthService.signIn()
 
 **`admin_login_screen.dart`**: Username (prefilled `SIM` = `defaultAdminEmail`; an email also works) and password form with show/hide; shows setup guidance when Firebase is not configured.
 
-**`admin_home_screen.dart`**: Re-verifies the admin claim, shows a live sensor summary, sign-out, and cards for Analytics, Events, Announcements, Announcement logs, Sensor status. Analytics and Events reuse the public screens.
+**`admin_home_screen.dart`** (copies the node's own admin page since 2026-12-27; the node is the reference): re-verifies the admin claim, then location label, six KPI cards, **Node Status** (three cards from `/nodeAdmin`, `node_status_panel.dart`; no report for 100 s = UNREACHABLE, by server time) and cards for the pages: Node location, Specifications, Period comparison, Analytics, Events, Announcements, Activities. Analytics and Events reuse the public screens.
+
+**`admin_location_screen.dart`**: choose, add or remove the public location (`/locations`, shared with the website). **`admin_specs_screen.dart`**: the 11 expert requirements and key specs. **`admin_periods_screen.dart`**: day / month / year comparison. **`admin_activities_screen.dart`**: `/activityLogs` (admin actions from both apps).
+
+Data: `models/node_report.dart` (parses the node's report), `models/node_place.dart`, `services/node_admin_service.dart`, `services/location_changes.dart` (twin of the web's `src/lib/locations.ts`).
 
 **`admin_dashboard_screen.dart`**: Contains `AdminAnnouncementsScreen` (note the filename mismatch) and a private editor dialog. List with history, edit and delete actions; title max 120, message max 2000; Type (Information / Maintenance / Warning); "Visible to the public" defaults to on.
 
-**`admin_announcement_logs_screen.dart`**: Audit list, for all announcements or one `announcementId`.
-
-**`admin_sensor_status_screen.dart`**: Online state, latest reading, source, errors, then `SensorStatusPanel`.
+**`admin_announcement_logs_screen.dart`**: History of one announcement (opened from its card).
 
 ---
 
@@ -154,6 +156,9 @@ System tab ─► AdminLoginScreen ─► AdminAuthService.signIn()
 | `readings` | Anyone | Auth with custom claim `sensor: true`; no deletes |
 | `announcements` | Admin; public only via `orderByChild('published').equalTo(true)` or a single published item | Admin |
 | `announcementLogs` | Admin | Admin, create only, `actorUid` must be the caller |
+| `nodeAdmin` | Admin | Auth with custom claim `sensor: true` (the node) |
+| `nodeLabel` | Anyone | Auth with custom claim `sensor: true` (the node) |
+| `locations` | Anyone | Admin |
 | `sensors` | Anyone | Auth with custom claim `sensor: true` (node heartbeat) |
 
 Records must have exactly the listed fields. Adding a field requires updating `database.rules.json`, the model, and the writer (for readings, also the firmware and web dashboard). `tools/admin_bootstrap/bootstrap-sensor.cjs` grants the `sensor` claim (added 2026-12-14).

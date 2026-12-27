@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:seismic_app/models/node_place.dart';
 import 'package:seismic_app/models/seismic_data.dart';
 import 'package:seismic_app/services/sensor_service.dart';
 
@@ -11,6 +12,10 @@ class FakeSensor implements SensorService {
   final offset = StreamController<Duration>.broadcast(sync: true);
   final errors = StreamController<Object>.broadcast(sync: true);
 
+  final locations = StreamController<NodeLocations>.broadcast(sync: true);
+
+  @override
+  Stream<NodeLocations> get locationsStream => locations.stream;
   @override
   Stream<SeismicData> get seismicStream => readings.stream;
   @override
