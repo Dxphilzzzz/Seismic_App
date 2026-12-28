@@ -331,6 +331,8 @@
     "short": "How this node compares with the 11 expert requirements.",
     "body": [
      "PASS: the node meets the requirement.",
+     "LIVE: the node checks this item. A change shows here in about 30 seconds. NO DATA: the node does not answer.",
+     "NOT MET: the node cannot meet it now. For example, the UTP cable is not connected. Correct the fault and the result changes back.",
      "GAP: the hardware cannot meet it. For example, the ADXL355 has a 20-bit converter, not 24-bit.",
      "PENDING: nobody tested it yet. REVIEW: a person must check it."
     ],
@@ -629,6 +631,8 @@
     "short": "How this node compares with the 11 expert requirements.",
     "body": [
      "PASS: the node meets the requirement.",
+     "LIVE: the node checks this item. A change shows here in about 30 seconds. NO DATA: the node does not answer.",
+     "NOT MET: the node cannot meet it now. For example, the UTP cable is not connected. Correct the fault and the result changes back.",
      "GAP: the hardware cannot meet it. For example, the ADXL355 has a 20-bit converter, not 24-bit.",
      "PENDING: nobody tested it yet. REVIEW: a person must check it."
     ],
@@ -927,6 +931,8 @@
     "short": "How this node compares with the 11 expert requirements.",
     "body": [
      "PASS: the node meets the requirement.",
+     "LIVE: the node checks this item. A change shows here in about 30 seconds. NO DATA: the node does not answer.",
+     "NOT MET: the node cannot meet it now. For example, the UTP cable is not connected. Correct the fault and the result changes back.",
      "GAP: the hardware cannot meet it. For example, the ADXL355 has a 20-bit converter, not 24-bit.",
      "PENDING: nobody tested it yet. REVIEW: a person must check it."
     ],

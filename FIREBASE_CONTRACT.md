@@ -99,7 +99,7 @@ The admin pages of the website and the mobile app copy the node's own admin page
 /nodeAdmin/banaybanay-01          # admins only; exactly 4 fields
     updated : number   # epoch ms of `status`
     status  : string   # JSON of the node's GET /api/status, every 30 s (without the account email)
-    specs   : string   # JSON of GET /api/admin/specs, every 10 min
+    specs   : string   # JSON of GET /api/admin/specs, every 10 min + at once when a requirement's status changes
     summary : string   # JSON {now, day[31], month[], year[]} of GET /api/summary, every 10 min
 /nodeLabel/banaybanay-01          # public
     name, place : string

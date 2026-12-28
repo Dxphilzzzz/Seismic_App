@@ -257,6 +257,53 @@ void main() {
       await stop(tester);
     });
 
+    testWidgets('live requirements: cable out, silent node, back', (
+      tester,
+    ) async {
+      NodeReport at(Duration age, {required bool cable}) {
+        final r = record()
+          ..['updated'] = DateTime.now().subtract(age).millisecondsSinceEpoch;
+        final specs = jsonDecode(r['specs'] as String) as Map<String, dynamic>;
+        for (final q in (specs['requirements'] as List).cast<Map>()) {
+          q['live'] = const {1, 4, 5, 7, 10, 11}.contains(q['no']);
+          if (q['no'] == 11 && !cable) {
+            q['status'] = 'gap';
+            q['value'] = 'Ethernet (UTP) cable not connected';
+          }
+        }
+        r['specs'] = jsonEncode(specs);
+        return NodeReport.tryParse({'node-1': r})!;
+      }
+
+      List<String> states(NodeReport r) => [
+        for (final q in r.requirements) r.requirementState(q, DateTime.now()),
+      ];
+      final ok = at(Duration.zero, cable: true);
+      final out = at(Duration.zero, cable: false);
+      final silent = at(const Duration(minutes: 3), cable: true);
+      expect(states(ok)[10], 'pass');
+      expect(states(out).where((s) => s == 'unmet'), hasLength(1));
+      expect(states(out)[8], 'gap'); // 20-bit: a known limitation, not a fault
+      expect(states(silent).where((s) => s == 'unknown'), hasLength(6));
+
+      report.value = NodeReportState(ok);
+      await show(tester, AdminSpecsScreen(report: report));
+      expect(find.textContaining('NOT MET now'), findsNothing);
+      report.value = NodeReportState(out);
+      await tester.pump();
+      await scrollTo(tester, find.textContaining('1 NOT MET now'));
+      await scrollTo(tester, find.textContaining('cable not connected'));
+      expect(find.text('NOT MET'), findsOneWidget);
+      report.value = NodeReportState(silent);
+      await tester.pump();
+      expect(find.text('NOT MET'), findsNothing);
+      expect(find.text('NO DATA'), findsWidgets);
+      report.value = NodeReportState(ok);
+      await tester.pump();
+      expect(find.text('NO DATA'), findsNothing);
+      await stop(tester);
+    });
+
     testWidgets('period comparison: month, day, year', (tester) async {
       await show(tester, AdminPeriodsScreen(report: report));
       expect(find.text('Dec 2026'), findsOneWidget);

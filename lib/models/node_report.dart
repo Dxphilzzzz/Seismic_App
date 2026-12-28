@@ -47,10 +47,23 @@ class NodeReport {
     }
   }
 
+  /// No report for a while: the node is off, or its cable or internet is out.
+  bool silent(DateTime now) => now.difference(updated) > timeout;
+
+  /// The state of one requirement: pass, unmet, gap, pending, review, unknown.
+  /// A live gap is a fault now (unmet), another gap is a known limitation. When
+  /// the node does not answer, nobody knows the live ones: never show PASS.
+  String requirementState(Map<String, dynamic> q, DateTime now) {
+    final live = q['live'] == true;
+    if (live && silent(now)) return 'unknown';
+    if (live && q['status'] == 'gap') return 'unmet';
+    return '${q['status']}';
+  }
+
   List<StatusCard> cards(DateTime now) {
     final s = status;
     if (s == null) return const [];
-    if (now.difference(updated) > timeout) {
+    if (silent(now)) {
       return [
         StatusCard(
           name: '${_map(s['node'])['name'] ?? 'Orange Pi node'}',
@@ -248,11 +261,6 @@ class NodeReport {
   }
 
   // ---- Specifications --------------------------------------------------------
-
-  DateTime? get specsMeasured {
-    final now = specs?['now'];
-    return now is num ? DateTime.fromMillisecondsSinceEpoch(now.round()) : null;
-  }
 
   List<Map<String, dynamic>> get headline => _list(specs?['headline']);
   List<Map<String, dynamic>> get requirements => _list(specs?['requirements']);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -9,13 +11,36 @@ import '../../help/help_sheet.dart';
 import '../widgets/node_status_panel.dart';
 
 /// "Specifications & Requirements", as on the node's admin page (SpecsView.js).
-class AdminSpecsScreen extends StatelessWidget {
+/// The LIVE items change by themselves when the node reports a fault.
+class AdminSpecsScreen extends StatefulWidget {
   final ValueListenable<NodeReportState> report;
   const AdminSpecsScreen({super.key, required this.report});
 
+  @override
+  State<AdminSpecsScreen> createState() => _AdminSpecsScreenState();
+}
+
+class _AdminSpecsScreenState extends State<AdminSpecsScreen> {
+  // A report gets old without any event from Firebase.
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
   static const _status = {
     'pass': ('PASS', AppColors.normalGreen),
-    'gap': ('GAP', AppColors.criticalRed),
+    'unmet': ('NOT MET', AppColors.criticalRed),
+    'unknown': ('NO DATA', AppColors.secondaryText),
+    'gap': ('GAP', Color(0xFFF97316)),
     'pending': ('PENDING', AppColors.warningYellow),
     'review': ('REVIEW', AppColors.primaryBlue),
   };
@@ -28,7 +53,7 @@ class AdminSpecsScreen extends StatelessWidget {
         actions: const [InfoButton('specs')],
       ),
       body: ValueListenableBuilder(
-        valueListenable: report,
+        valueListenable: widget.report,
         builder: (context, state, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: _content(context, state),
@@ -49,15 +74,23 @@ class AdminSpecsScreen extends StatelessWidget {
         ),
       ];
     }
-    int count(String s) => r.requirements.where((q) => q['status'] == s).length;
-    final measured = r.specsMeasured;
+    final now = context.read<SeismicProvider>().now;
+    final states = [for (final q in r.requirements) r.requirementState(q, now)];
+    int count(String s) => states.where((state) => state == s).length;
     return [
       Text(
         'The 11 expert requirements, measured on this node, plus key specs'
-        '${measured == null ? '' : ' · measured ${formatRelative(measured, context.read<SeismicProvider>().now)}'}',
+        ' · checked ${formatRelative(r.updated, now)}',
         style: muted,
       ),
       const SizedBox(height: 12),
+      if (r.silent(now)) ...[
+        const EmptyCard(
+          'The node does not answer. Its UTP cable, internet or power can be '
+          'out. The items with LIVE have no data until it answers again.',
+        ),
+        const SizedBox(height: 12),
+      ],
       TwoColumns([
         for (final t in r.headline)
           ValueTile('${t['label']}', '${t['value']}', sub: '${t['sub']}'),
@@ -65,12 +98,14 @@ class AdminSpecsScreen extends StatelessWidget {
       const SizedBox(height: 16),
       Text(
         '${count('pass')} of ${r.requirements.length} met · '
+        '${count('unmet') > 0 ? '${count('unmet')} NOT MET now · ' : ''}'
+        '${count('unknown') > 0 ? '${count('unknown')} without data · ' : ''}'
         '${count('gap')} known gap(s) · ${count('pending')} pending · '
         '${count('review')} for expert review',
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 8),
-      for (final q in r.requirements) _requirement(q),
+      for (final (i, q) in r.requirements.indexed) _requirement(q, states[i]),
       for (final g in r.specGroups) ...[
         const SizedBox(height: 12),
         PanelTitle('${g['title']}'),
@@ -113,9 +148,9 @@ class AdminSpecsScreen extends StatelessWidget {
     ];
   }
 
-  Widget _requirement(Map<String, dynamic> q) {
+  Widget _requirement(Map<String, dynamic> q, String state) {
     const muted = TextStyle(fontSize: 13, color: AppColors.secondaryText);
-    final (label, color) = _status[q['status']] ?? _status['review']!;
+    final (label, color) = _status[state] ?? _status['review']!;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
@@ -135,9 +170,18 @@ class AdminSpecsScreen extends StatelessWidget {
                     '${q['no']}. ${q['name']}',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
+                  if (q['live'] == true)
+                    const Text(
+                      'LIVE',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.accent,
+                      ),
+                    ),
                   Text('Required: ${q['required']}', style: muted),
                   Text(
-                    'This node: ${q['value']}',
+                    '${state == 'unknown' ? 'Last known' : 'This node'}: ${q['value']}',
                     style: const TextStyle(fontSize: 13),
                   ),
                   if ('${q['note'] ?? ''}'.isNotEmpty)
