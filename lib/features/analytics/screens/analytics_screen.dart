@@ -13,7 +13,7 @@ import '../../../shared/widgets/custom_card.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../help/help_sheet.dart';
 import '../../offline/offline_screen.dart';
-import '../widgets/outlook_card.dart';
+import '../widgets/next_days_card.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -92,7 +92,7 @@ class AnalyticsScreen extends StatelessWidget {
               _AxesChart(history: readings),
               if (ShakingModel.instance case final model?) ...[
                 const SizedBox(height: 16),
-                OutlookCard(model.outlook),
+                NextDaysCard(model),
               ],
             ],
           );

@@ -272,7 +272,7 @@ void main() {
       await tester.pump();
       expect(find.text('Average PGA'), findsOne);
       await tester.scrollUntilVisible(
-        find.text('Seismic Activity Outlook'),
+        find.text('Expected Shaking: Next 7 Days'),
         300,
         scrollable: find.byType(Scrollable).first,
       );

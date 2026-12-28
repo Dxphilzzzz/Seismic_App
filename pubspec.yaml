@@ -50,6 +50,7 @@ dependencies:
   firebase_auth: ^7.1.0
   firebase_database: ^13.1.0
   flutter_svg: ^2.5.1
+  intl: ^0.20.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

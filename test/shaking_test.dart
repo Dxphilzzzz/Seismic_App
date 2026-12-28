@@ -7,16 +7,15 @@ import 'package:provider/provider.dart';
 import 'package:seismic_app/core/theme/app_theme.dart';
 import 'package:seismic_app/core/utils/shaking.dart';
 import 'package:seismic_app/features/admin/screens/admin_estimator_screen.dart';
-import 'package:seismic_app/features/analytics/widgets/outlook_card.dart';
+import 'package:seismic_app/features/analytics/widgets/next_days_card.dart';
 import 'package:seismic_app/i18n/app_texts.dart';
 
 void main() {
   final text = File(ShakingModel.asset).readAsStringSync();
   final model = ShakingModel.parse(text);
-  final town = model.towns.firstWhere((t) => t.name == 'Banaybanay');
 
   test('the same answers as the training notebook', () {
-    final examples = (jsonDecode(text) as Map)['shaking']['examples'] as List;
+    final examples = (jsonDecode(text) as Map)['examples'] as List;
     expect(examples, hasLength(6));
     for (final e in examples.cast<List<dynamic>>()) {
       final v = [for (final n in e) (n as num).toDouble()];
@@ -26,34 +25,20 @@ void main() {
     }
   });
 
-  test('a range of one level below and above', () {
-    final a =
-        model.estimate(
-              magnitude: 6.5,
-              depth: 30,
-              lat: 7.2,
-              lon: 126.9,
-              town: town,
-            )
-            as ShakingRange;
-    expect((a.low, a.middle, a.high), (3, 4, 5));
-    expect(a.surfaceKm.round(), 101); // as on the node's admin page
-    expect(const ShakingRange(1, 0).low, 1);
-    expect(const ShakingRange(10, 0).high, 10);
+  test('the same estimates as on the node', () {
+    expect(model.town, 'Banaybanay');
+    expect(model.past, hasLength(291));
+    expect(model.estimated, hasLength(275)); // the others: outside the limits
+    final s = model.strongest;
+    expect((s.magnitude, s.surfaceKm.round(), s.report), (7.4, 109, 5));
+    expect((s.estimate!.low, s.estimate!.high), (4, 6));
+    expect((model.usual.estimate!.low, model.usual.estimate!.high), (1, 3));
   });
 
-  test('refuses what the model has no records for', () {
-    String error(double? m, double? d, double? lat, double? lon, Town? t) =>
-        (model.estimate(magnitude: m, depth: d, lat: lat, lon: lon, town: t)
-                as ShakingError)
-            .message;
-    expect(error(8, 30, 7, 126, town), contains('5.0 to 7.4'));
-    expect(error(null, 30, 7, 126, town), contains('Magnitude'));
-    expect(error(double.nan, 30, 7, 126, town), contains('Magnitude'));
-    expect(error(6, 300, 7, 126, town), contains('1 to 169 km'));
-    expect(error(6, 30, 126, 7, town), contains('latitude'));
-    expect(error(6, 30, 14, 121, town), contains('too far'));
-    expect(error(6, 30, 7, 126, null), 'Select a town.');
+  test('a range of one level below and above, from I to X', () {
+    expect((const ShakingRange(4.2).low, const ShakingRange(4.2).high), (3, 5));
+    expect(const ShakingRange(0).low, 1);
+    expect(const ShakingRange(12).high, 10);
   });
 
   group('on a small phone', () {
@@ -78,79 +63,63 @@ void main() {
       );
     }
 
+    // 17:00 UTC on December 27 is already December 28 in the Philippines.
+    var now = DateTime.utc(2026, 12, 27, 17);
+    Widget card() => Scaffold(
+      body: SingleChildScrollView(child: NextDaysCard(model, now: () => now)),
+    );
+    Future<void> tap(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
     for (final l in Lang.values) {
-      testWidgets('outlook (${l.name})', (tester) async {
-        await show(
-          tester,
-          Scaffold(body: ListView(children: [OutlookCard(model.outlook)])),
-          l,
-        );
-        expect(find.textContaining('2015'), findsOneWidget);
-        expect(find.textContaining('{'), findsNothing);
-        expect(find.textContaining('outlook.'), findsNothing);
-        await tester.tap(find.byTooltip('Seismic activity outlook'));
-        await tester.pumpAndSettle();
-        expect(find.text('Seismic activity outlook'), findsOneWidget);
+      testWidgets('all days and the sources (${l.name})', (tester) async {
+        await show(tester, card(), l);
+        String t(String key) => AppTexts.instance.t(l, 'next7.$key');
+        final range = t(
+          'range',
+        ).replaceAll('{low}', 'I').replaceAll('{high}', 'III');
+        await tap(tester, find.text(t('from')));
+        for (var i = 0; i < 7; i++) {
+          await tap(tester, find.byKey(ValueKey('day-$i')));
+          expect(find.text(range), findsWidgets); // the same on every day
+          expect(find.textContaining('{'), findsNothing);
+          expect(find.textContaining('next7.'), findsNothing);
+        }
+        expect(find.textContaining('October 10, 2025'), findsWidgets);
       });
     }
 
-    testWidgets('estimator: fill in, estimate, change', (tester) async {
-      await show(tester, AdminEstimatorScreen(model: model));
-      final list = find.byType(Scrollable).first;
-      Future<void> tap(Finder f) async {
-        await tester.scrollUntilVisible(f, 120, scrollable: list);
-        await tester.ensureVisible(f);
-        await tester.pumpAndSettle();
-        await tester.tap(f);
-        await tester.pumpAndSettle();
-      }
-
-      final fields = find.byType(TextField);
-      for (final (i, v) in ['6,5', '30', '7.2', '126.9'].indexed) {
-        await tester.enterText(fields.at(i), v);
-      }
-      await tap(find.text('Estimate shaking'));
-      expect(find.text('Select a town.'), findsOneWidget);
-
-      await tap(find.text('Province'));
-      await tester.scrollUntilVisible(
-        find.text('Davao Oriental').last,
-        120,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.tap(find.text('Davao Oriental').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Select a town.'), findsNothing);
-      await tap(find.text('Town'));
-      await tester.tap(find.text('Banaybanay').last);
-      await tester.pumpAndSettle();
-      await tap(find.text('Estimate shaking'));
-      await tester.scrollUntilVisible(
-        find.text('PEIS III to V'),
-        120,
-        scrollable: list,
-      );
-      expect(
-        find.text('Banaybanay, Davao Oriental · 101 km from the epicenter'),
-        findsOneWidget,
-      );
-      await tester.scrollUntilVisible(
-        find.textContaining('Do not use this to tell people'),
-        120,
-        scrollable: list,
-      );
-
-      // New numbers clear the old answer.
-      await tester.drag(find.byType(ListView), const Offset(0, 2000));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).at(0), '7');
-      await tester.pumpAndSettle();
-      expect(find.text('PEIS III to V', skipOffstage: false), findsNothing);
+    testWidgets('the past earthquakes of the selected date', (tester) async {
+      await show(tester, card());
+      expect(find.text('No past earthquake on December 28'), findsOne);
+      await tap(tester, find.byKey(const ValueKey('day-1')));
+      expect(find.text('Past earthquakes on December 29'), findsOne);
+      expect(find.text('December 29, 2018'), findsNWidgets(2));
+      expect(find.text('December 29, 2022'), findsOne);
+      expect(find.text('11:39 AM'), findsOne); // 03:39 GMT in the list
+      expect(find.text('People reported PEIS III'), findsOne);
+      // 16:21 GMT on December 29, 2020 is December 30 here.
+      await tap(tester, find.byKey(const ValueKey('day-2')));
+      expect(find.text('December 30, 2020'), findsOne);
+      expect(find.text('12:21 AM'), findsOne);
     });
 
-    testWidgets('no model file: says so', (tester) async {
+    testWidgets('a card left open passes midnight', (tester) async {
+      await show(tester, card());
+      now = now.add(const Duration(days: 1));
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text('Past earthquakes on December 29'), findsOne);
+    });
+
+    testWidgets('admin page, with and without the model', (tester) async {
+      await show(tester, AdminEstimatorScreen(model: model));
+      expect(find.text('Expected Shaking: Next 7 Days'), findsOne);
       await show(tester, const AdminEstimatorScreen(model: null));
-      expect(find.textContaining('not available'), findsOneWidget);
+      expect(find.textContaining('not available'), findsOne);
     });
   });
 }

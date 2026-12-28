@@ -10,10 +10,10 @@ const d = load();
 const LANGS = ["en", "ceb", "fil"];
 
 // Terms that the app shows in Help & terms, in this order.
-const ORDER = ["guide", "peis", "pga", "gal", "seismograph", "bandpass", "alarm", "event", "peak", "events", "total", "axes", "trend", "analytics", "outlook", "health"];
+const ORDER = ["guide", "peis", "pga", "gal", "seismograph", "bandpass", "alarm", "event", "peak", "events", "total", "axes", "trend", "analytics", "estimator", "health"];
 
 // Terms of the admin pages: opened with their own (i), not listed as chips.
-const ADMIN = ["nodeStatus", "location", "specs", "summary", "estimator"];
+const ADMIN = ["nodeStatus", "location", "specs", "summary"];
 
 // "page" / "website" -> "app" (all languages), after the web's own sentence swaps.
 const webSwap = new Map(d.web.WEB_REPLACE);

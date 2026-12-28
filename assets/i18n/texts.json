@@ -14,7 +14,7 @@
   "axes",
   "trend",
   "analytics",
-  "outlook",
+  "estimator",
   "health"
  ],
  "felt": {
@@ -266,18 +266,26 @@
     ],
     "scale": false
    },
-   "outlook": {
-    "title": "Seismic activity outlook",
-    "short": "This card shows how often earthquakes occurred near us in past years.",
+   "estimator": {
+    "title": "Expected shaking: next 7 days",
+    "short": "This tool estimates how strong the shaking can be in Banaybanay, if an earthquake like the past ones occurs again.",
     "body": [
-     "We counted the weeks that had an earthquake of magnitude 5 or more. The list comes from PHIVOLCS.",
-     "About 3 in every 10 weeks had one. This is usual for our region.",
-     "The number does not tell what will occur this week. No one can predict an earthquake.",
-     "The card does not use the live readings. It does not change when the ground shakes.",
-     "Use it as a reminder. Prepare your home and practice the drill."
+     "It is a 'what if' tool for planning and drills. It does not say that an earthquake will occur. No one can predict an earthquake.",
+     "It works automatically. It uses the PHIVOLCS list of earthquakes from 2015 to 2025.",
+     "Select a day to see the past earthquakes on that date. The range is the same for all 7 days.",
+     "Why the same? We tested the past dates. They do not show which day an earthquake will occur.",
+     "The large range is for a usual earthquake. The second range is for the strongest past earthquake.",
+     "Each answer is a range of PEIS levels. The range was correct for about 9 in 10 test reports.",
+     "The model often puts strong shaking too low. Prepare for the top of the range.",
+     "Do not use the answers to tell people that they are safe. Follow PHIVOLCS and your local disaster office.",
+     "The answers change only when the team trains the model again. The tool has no connection to the alarm."
     ],
     "tech": [
-     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card shows the long-term average."
+     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
+     "Automatic estimate: the model runs for Banaybanay on each earthquake of the list that is inside its limits. Strongest = the highest value before rounding. Usual = the median.",
+     "Date test: daily rates learned on 2015–2022 and checked on 2023–2025 (Brier score, against one constant rate): weekday −0.3 %, month −0.6 %, day of the month −0.2 %, an earthquake in the previous 7 days +0.5 %.",
+     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card gives no chance per day or week.",
+     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
     ],
     "scale": false
    },
@@ -342,23 +350,6 @@
     ],
     "tech": [
      "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
-    ],
-    "scale": false
-   },
-   "estimator": {
-    "title": "Expected shaking estimator",
-    "short": "This tool estimates how strong the shaking can be in a town, for an earthquake that you describe.",
-    "body": [
-     "It is a 'what if' tool for planning and drills. It does not say that an earthquake will occur.",
-     "Type the magnitude, the depth and the place of the earthquake. Then select a town.",
-     "The answer is a range of PEIS levels. The range was correct for about 9 in 10 test reports.",
-     "The model often puts strong shaking too low. Prepare for the top of the range.",
-     "Do not use the answer to tell people that they are safe. Follow PHIVOLCS and your local disaster office.",
-     "The tool does not save the numbers. It has no connection to the alarm."
-    ],
-    "tech": [
-     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
-     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
     ],
     "scale": false
    }
@@ -573,18 +564,26 @@
     ],
     "scale": false
    },
-   "outlook": {
-    "title": "Seismic activity outlook",
-    "short": "Kini nga card nagpakita kung unsa kasagad ang linog duol kanato sa nangaging mga tuig.",
+   "estimator": {
+    "title": "Expected shaking: next 7 days",
+    "short": "Gibanabana niini kung unsa kakusog ang pag-uyog sa Banaybanay, kung adunay linog nga sama sa nangagi.",
     "body": [
-     "Giihap namo ang mga semana nga adunay linog nga magnitude 5 o labaw pa. Ang listahan gikan sa PHIVOLCS.",
-     "Mga 3 sa matag 10 ka semana ang adunay ingon niini. Naandan kini sa atong rehiyon.",
-     "Ang numero wala magsulti kung unsay mahitabo karong semanaha. Walay makatagna sa linog.",
-     "Wala mogamit ang card sa live nga mga reading. Dili kini mausab kung mouyog ang yuta.",
-     "Gamita kini isip pahinumdom. Andama ang inyong balay ug praktisa ang drill."
+     "Para kini sa pagplano ug drill. Wala kini magsulti nga molinog. Walay makatagna sa linog.",
+     "Awtomatiko kini. Gigamit niini ang listahan sa PHIVOLCS sa mga linog gikan 2015 hangtod 2025.",
+     "Pagpili og adlaw aron makita ang nangaging mga linog niana nga petsa. Parehas ang range sa tanang 7 ka adlaw.",
+     "Ngano nga parehas? Gisulayan namo ang nangaging mga petsa. Wala kini magpakita kung unsang adlawa molinog.",
+     "Ang dako nga range para sa naandan nga linog. Ang ikaduha nga range para sa pinakakusog nga nangaging linog.",
+     "Ang matag tubag usa ka range sa PEIS. Sakto ang range sa mga 9 sa matag 10 ka taho sa pagsulay.",
+     "Kasagaran ubos ra ang banabana sa kusog nga pag-uyog. Pangandam para sa pinakataas sa range.",
+     "Ayaw kini gamita aron ingnon ang mga tawo nga luwas sila. Sunda ang PHIVOLCS ug ang inyong lokal nga disaster office.",
+     "Wala kini koneksyon sa alarma."
     ],
     "tech": [
-     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card shows the long-term average."
+     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
+     "Automatic estimate: the model runs for Banaybanay on each earthquake of the list that is inside its limits. Strongest = the highest value before rounding. Usual = the median.",
+     "Date test: daily rates learned on 2015–2022 and checked on 2023–2025 (Brier score, against one constant rate): weekday −0.3 %, month −0.6 %, day of the month −0.2 %, an earthquake in the previous 7 days +0.5 %.",
+     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card gives no chance per day or week.",
+     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
     ],
     "scale": false
    },
@@ -649,23 +648,6 @@
     ],
     "tech": [
      "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
-    ],
-    "scale": false
-   },
-   "estimator": {
-    "title": "Expected shaking estimator",
-    "short": "This tool estimates how strong the shaking can be in a town, for an earthquake that you describe.",
-    "body": [
-     "It is a 'what if' tool for planning and drills. It does not say that an earthquake will occur.",
-     "Type the magnitude, the depth and the place of the earthquake. Then select a town.",
-     "The answer is a range of PEIS levels. The range was correct for about 9 in 10 test reports.",
-     "The model often puts strong shaking too low. Prepare for the top of the range.",
-     "Do not use the answer to tell people that they are safe. Follow PHIVOLCS and your local disaster office.",
-     "The tool does not save the numbers. It has no connection to the alarm."
-    ],
-    "tech": [
-     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
-     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
     ],
     "scale": false
    }
@@ -880,18 +862,26 @@
     ],
     "scale": false
    },
-   "outlook": {
-    "title": "Seismic activity outlook",
-    "short": "Ipinapakita ng card na ito kung gaano kadalas ang lindol malapit sa atin sa mga nakaraang taon.",
+   "estimator": {
+    "title": "Expected shaking: next 7 days",
+    "short": "Tinatantiya nito kung gaano kalakas ang pagyanig sa Banaybanay, kung may lindol na katulad ng mga nakaraan.",
     "body": [
-     "Binilang namin ang mga linggo na may lindol na magnitude 5 o mas malakas. Galing sa PHIVOLCS ang listahan.",
-     "Mga 3 sa bawat 10 linggo ang mayroon nito. Karaniwan ito sa ating rehiyon.",
-     "Hindi sinasabi ng numero kung ano ang mangyayari ngayong linggo. Walang makakahula ng lindol.",
-     "Hindi gumagamit ang card ng mga live na reading. Hindi ito nagbabago kapag yumayanig ang lupa.",
-     "Gamitin ito bilang paalala. Ihanda ang inyong bahay at mag-ensayo ng drill."
+     "Para ito sa pagpaplano at drill. Hindi nito sinasabi na lilindol. Walang makakahula ng lindol.",
+     "Awtomatiko ito. Gumagamit ito ng listahan ng PHIVOLCS ng mga lindol mula 2015 hanggang 2025.",
+     "Pumili ng araw para makita ang mga nakaraang lindol sa petsang iyon. Pareho ang range sa lahat ng 7 araw.",
+     "Bakit pareho? Sinubok namin ang mga nakaraang petsa. Hindi nito ipinapakita kung anong araw lilindol.",
+     "Ang malaking range ay para sa karaniwang lindol. Ang ikalawang range ay para sa pinakamalakas na nakaraang lindol.",
+     "Ang bawat sagot ay range ng PEIS. Tama ang range sa mga 9 sa bawat 10 ulat sa pagsubok.",
+     "Madalas mababa ang tantiya sa malakas na pagyanig. Maghanda para sa pinakamataas ng range.",
+     "Huwag itong gamitin para sabihin sa mga tao na ligtas sila. Sundin ang PHIVOLCS at ang inyong lokal na disaster office.",
+     "Wala itong koneksyon sa alarma."
     ],
     "tech": [
-     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card shows the long-term average."
+     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
+     "Automatic estimate: the model runs for Banaybanay on each earthquake of the list that is inside its limits. Strongest = the highest value before rounding. Usual = the median.",
+     "Date test: daily rates learned on 2015–2022 and checked on 2023–2025 (Brier score, against one constant rate): weekday −0.3 %, month −0.6 %, day of the month −0.2 %, an earthquake in the previous 7 days +0.5 %.",
+     "PHIVOLCS catalogue, 2015–2025, epicenters at 4.5–9.0° N, 123.7–127.9° E: 155 of 574 weeks (27 %) had ≥ 1 event of magnitude ≥ 5. In a test on 2023–2025, using the recent activity improved a weekly forecast by only 1.4 % (Brier score). So the card gives no chance per day or week.",
+     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
     ],
     "scale": false
    },
@@ -958,23 +948,6 @@
      "From the hourly table (kept forever). Coverage = seconds recorded ÷ seconds in the period; noise = mean of the hourly median PGA."
     ],
     "scale": false
-   },
-   "estimator": {
-    "title": "Expected shaking estimator",
-    "short": "This tool estimates how strong the shaking can be in a town, for an earthquake that you describe.",
-    "body": [
-     "It is a 'what if' tool for planning and drills. It does not say that an earthquake will occur.",
-     "Type the magnitude, the depth and the place of the earthquake. Then select a town.",
-     "The answer is a range of PEIS levels. The range was correct for about 9 in 10 test reports.",
-     "The model often puts strong shaking too low. Prepare for the top of the range.",
-     "Do not use the answer to tell people that they are safe. Follow PHIVOLCS and your local disaster office.",
-     "The tool does not save the numbers. It has no connection to the alarm."
-    ],
-    "tech": [
-     "Linear regression on magnitude, log10(distance), distance and depth, trained on the town intensities in PHIVOLCS bulletins (2015–2025). The distance is from the source, depth included (≥ 10 km). Test on 2023–2025 with a model trained on 2015–2022: 2,134 reports, 88 earthquakes, mean error 0.70 level, within ±1 level 89 %. For reports of PEIS V or more, the middle value was too low in 69 % and the report was above the range in 14 %.",
-     "Limits: magnitude 5.0–7.4, depth 1–169 km, distance ≤ 420 km. Soil type and buildings are not included. Town positions: GeoNames (CC BY 4.0)."
-    ],
-    "scale": false
    }
   }
  },
@@ -994,13 +967,32 @@
    "hero.danger.text": "DROP, COVER and HOLD ON. When the shaking stops, go calmly to an open area.",
    "hero.noReading": "No live reading",
    "notice.felt": "Shaking felt",
-   "outlook.sub": "Usual earthquake activity in our region",
-   "outlook.count": "From {from} to {to}, about {n} in every 10 weeks had an earthquake of magnitude {mag} or more, in or near the Davao Region.",
-   "outlook.key": "Each box is one week.",
-   "outlook.felt": "Many of them did not feel strong to people.",
-   "outlook.pattern": "This is a pattern from past records. It is not a prediction. No one can predict the date, place or strength of an earthquake. For official information, follow PHIVOLCS.",
-   "outlook.ready": "Be ready on any day.",
-   "outlook.do": "Know the safe places in your home. Practice DROP, COVER and HOLD ON.",
+   "next7.label": "Estimate from past earthquakes ({years}). Not a prediction.",
+   "next7.sub": "It shows how strong the shaking can be in {place} if an earthquake occurs.",
+   "next7.today": "Today",
+   "next7.whenToday": "If a usual earthquake occurs today, {date}",
+   "next7.when": "If a usual earthquake occurs on {date}",
+   "next7.range": "PEIS {low} to {high}",
+   "next7.feltAt": "At {peis}: {felt}",
+   "next7.strong": "Prepare for more: {range}, if it is like the strongest past earthquake (magnitude {mag}, {date}).",
+   "next7.same": "The range is the same for all 7 days. The past dates do not show which day an earthquake will occur.",
+   "next7.past": "Past earthquakes on {date}",
+   "next7.none": "No past earthquake on {date}",
+   "next7.pastNote": "Magnitude 5 or more, from the PHIVOLCS list ({years}). Philippine time.",
+   "next7.noneNote": "The PHIVOLCS list ({years}) has no earthquake of magnitude 5 or more on this date.",
+   "next7.mag": "Magnitude",
+   "next7.estimate": "Estimate",
+   "next7.where": "{km} km away, {depth} km deep",
+   "next7.outside": "Outside the model limits",
+   "next7.reported": "People reported {peis}",
+   "next7.data": "Date, magnitude, depth and reports: PHIVOLCS. Distance and estimate: calculated.",
+   "next7.from": "Where does this estimate come from?",
+   "next7.origin": "Our trained model used {count} past earthquakes of magnitude 5 or more, in or near the Davao Region (PHIVOLCS, {years}). The usual range is the middle of those estimates. These 7 have the strongest estimates for {town}:",
+   "next7.accuracy": "The range was correct for about {n} in 10 of {reports} test reports ({years}).",
+   "next7.caution": "The model often puts strong shaking too low: the middle value was too low for about {n} in 10 reports of PEIS V or more. Prepare for the top of the range. Do not use this to tell people that they are safe.",
+   "next7.source": "Trained with: {source}",
+   "next7.ready": "Be ready on any day. Practice DROP, COVER and HOLD ON.",
+   "next7.official": "No one can predict the date, place or strength of an earthquake. For official information, follow PHIVOLCS.",
    "lead": "Live readings of ground shaking from the sensor in this area. Push (i) next to an item to learn what it means.",
    "help": "Help & terms",
    "hero.kicker": "Right now",
@@ -1063,13 +1055,32 @@
    "hero.danger.text": "DROP, COVER and HOLD ON. Kung mohunong na ang pag-uyog, hinay-hinay nga adto sa bukas nga lugar.",
    "hero.noReading": "Walay live nga reading",
    "notice.felt": "Gibati ang pag-uyog",
-   "outlook.sub": "Ang naandan nga mga linog sa atong rehiyon",
-   "outlook.count": "Gikan sa {from} hangtod sa {to}, mga {n} sa matag 10 ka semana ang adunay linog nga magnitude {mag} o labaw pa, sulod o duol sa Davao Region.",
-   "outlook.key": "Ang matag kahon usa ka semana.",
-   "outlook.felt": "Daghan niini ang wala kaayo mabati og kusog sa mga tawo.",
-   "outlook.pattern": "Sumbanan kini gikan sa nangaging mga rekord. Dili kini panagna. Walay makatagna sa petsa, lugar o kakusog sa linog. Para sa opisyal nga impormasyon, sunda ang PHIVOLCS.",
-   "outlook.ready": "Pangandam sa bisan unsang adlawa.",
-   "outlook.do": "Hibaloi ang luwas nga mga lugar sa inyong balay. Praktisa ang DROP, COVER and HOLD ON.",
+   "next7.label": "Banabana gikan sa nangaging mga linog ({years}). Dili kini panagna.",
+   "next7.sub": "Nagpakita kini kung unsa kakusog ang pag-uyog sa {place} kung adunay linog.",
+   "next7.today": "Karon",
+   "next7.whenToday": "Kung adunay naandan nga linog karong adlawa, {date}",
+   "next7.when": "Kung adunay naandan nga linog sa {date}",
+   "next7.range": "PEIS {low} hangtod {high}",
+   "next7.feltAt": "Sa {peis}: {felt}",
+   "next7.strong": "Pangandam sa mas kusog: {range}, kung sama kini sa pinakakusog nga nangaging linog (magnitude {mag}, {date}).",
+   "next7.same": "Parehas ang range sa tanang 7 ka adlaw. Ang nangaging mga petsa wala magpakita kung unsang adlawa molinog.",
+   "next7.past": "Nangaging mga linog sa {date}",
+   "next7.none": "Walay nangaging linog sa {date}",
+   "next7.pastNote": "Magnitude 5 o labaw pa, gikan sa listahan sa PHIVOLCS ({years}). Oras sa Pilipinas.",
+   "next7.noneNote": "Ang listahan sa PHIVOLCS ({years}) walay linog nga magnitude 5 o labaw pa niini nga petsa.",
+   "next7.mag": "Magnitude",
+   "next7.estimate": "Banabana",
+   "next7.where": "{km} km ang gilay-on, {depth} km ang giladmon",
+   "next7.outside": "Lapas sa limitasyon sa model",
+   "next7.reported": "Taho sa mga tawo: {peis}",
+   "next7.data": "Petsa, magnitude, giladmon ug mga taho: PHIVOLCS. Gilay-on ug banabana: gikalkula.",
+   "next7.from": "Asa gikan kini nga banabana?",
+   "next7.origin": "Ang among gibansay nga model migamit og {count} ka nangaging linog nga magnitude 5 o labaw pa, sulod o duol sa Davao Region (PHIVOLCS, {years}). Ang naandan nga range mao ang tunga niadtong mga banabana. Kining 7 ang adunay pinakakusog nga banabana para sa {town}:",
+   "next7.accuracy": "Sakto ang range sa mga {n} sa matag 10 sa {reports} ka taho nga gigamit sa pagsulay ({years}).",
+   "next7.caution": "Kasagaran ubos ra ang banabana sa model sa kusog nga pag-uyog: ubos ra ang tunga nga kantidad sa mga {n} sa matag 10 ka taho nga PEIS V o labaw pa. Pangandam para sa pinakataas sa range. Ayaw kini gamita aron ingnon ang mga tawo nga luwas sila.",
+   "next7.source": "Gibansay gamit ang: {source}",
+   "next7.ready": "Pangandam sa bisan unsang adlawa. Praktisa ang DROP, COVER and HOLD ON.",
+   "next7.official": "Walay makatagna sa petsa, lugar o kakusog sa linog. Para sa opisyal nga impormasyon, sunda ang PHIVOLCS.",
    "hero.kicker": "Karon",
    "alert.away": "Paglayo sa mga bintana, estante ug bug-at nga butang.",
    "alert.after": "Kung mohunong na ang pag-uyog, hinay-hinay nga adto sa bukas nga lugar.",
@@ -1133,13 +1144,32 @@
    "hero.danger.text": "DROP, COVER and HOLD ON. Kapag tumigil na ang pagyanig, mahinahong pumunta sa bukas na lugar.",
    "hero.noReading": "Walang live na reading",
    "notice.felt": "Naramdaman ang pagyanig",
-   "outlook.sub": "Ang karaniwang mga lindol sa ating rehiyon",
-   "outlook.count": "Mula {from} hanggang {to}, mga {n} sa bawat 10 linggo ang may lindol na magnitude {mag} o mas malakas, sa loob o malapit sa Davao Region.",
-   "outlook.key": "Isang linggo ang bawat kahon.",
-   "outlook.felt": "Marami sa mga ito ang hindi gaanong malakas na naramdaman ng mga tao.",
-   "outlook.pattern": "Ito ay padron mula sa mga nakaraang rekord. Hindi ito prediksiyon. Walang makakahula sa petsa, lugar o lakas ng lindol. Para sa opisyal na impormasyon, sundin ang PHIVOLCS.",
-   "outlook.ready": "Maging handa sa anumang araw.",
-   "outlook.do": "Alamin ang mga ligtas na lugar sa inyong bahay. Mag-ensayo ng DROP, COVER and HOLD ON.",
+   "next7.label": "Tantiya mula sa mga nakaraang lindol ({years}). Hindi ito prediksiyon.",
+   "next7.sub": "Ipinapakita nito kung gaano kalakas ang pagyanig sa {place} kung magkaroon ng lindol.",
+   "next7.today": "Ngayon",
+   "next7.whenToday": "Kung may karaniwang lindol ngayong araw, {date}",
+   "next7.when": "Kung may karaniwang lindol sa {date}",
+   "next7.range": "PEIS {low} hanggang {high}",
+   "next7.feltAt": "Sa {peis}: {felt}",
+   "next7.strong": "Maghanda sa mas malakas: {range}, kung katulad ito ng pinakamalakas na nakaraang lindol (magnitude {mag}, {date}).",
+   "next7.same": "Pareho ang range sa lahat ng 7 araw. Hindi ipinapakita ng mga nakaraang petsa kung anong araw lilindol.",
+   "next7.past": "Mga nakaraang lindol tuwing {date}",
+   "next7.none": "Walang nakaraang lindol tuwing {date}",
+   "next7.pastNote": "Magnitude 5 o mas malakas, mula sa listahan ng PHIVOLCS ({years}). Oras sa Pilipinas.",
+   "next7.noneNote": "Walang lindol na magnitude 5 o mas malakas sa petsang ito sa listahan ng PHIVOLCS ({years}).",
+   "next7.mag": "Magnitude",
+   "next7.estimate": "Tantiya",
+   "next7.where": "{km} km ang layo, {depth} km ang lalim",
+   "next7.outside": "Lampas sa limitasyon ng model",
+   "next7.reported": "Ulat ng mga tao: {peis}",
+   "next7.data": "Petsa, magnitude, lalim at mga ulat: PHIVOLCS. Layo at tantiya: kinalkula.",
+   "next7.from": "Saan galing ang tantiyang ito?",
+   "next7.origin": "Gumamit ang aming sinanay na model ng {count} nakaraang lindol na magnitude 5 o mas malakas, sa loob o malapit sa Davao Region (PHIVOLCS, {years}). Ang karaniwang range ay ang gitna ng mga tantiyang iyon. Ang 7 na ito ang may pinakamalakas na tantiya para sa {town}:",
+   "next7.accuracy": "Tama ang range sa mga {n} sa bawat 10 ng {reports} ulat na ginamit sa pagsubok ({years}).",
+   "next7.caution": "Madalas mababa ang tantiya ng model sa malakas na pagyanig: masyadong mababa ang gitnang halaga sa mga {n} sa bawat 10 ulat na PEIS V o mas malakas. Maghanda para sa pinakamataas ng range. Huwag itong gamitin para sabihin sa mga tao na ligtas sila.",
+   "next7.source": "Sinanay gamit ang: {source}",
+   "next7.ready": "Maging handa sa anumang araw. Mag-ensayo ng DROP, COVER and HOLD ON.",
+   "next7.official": "Walang makakahula sa petsa, lugar o lakas ng lindol. Para sa opisyal na impormasyon, sundin ang PHIVOLCS.",
    "hero.kicker": "Ngayon",
    "alert.away": "Lumayo sa mga bintana, estante at mabibigat na bagay.",
    "alert.after": "Kapag tumigil na ang pagyanig, mahinahong pumunta sa bukas na lugar.",

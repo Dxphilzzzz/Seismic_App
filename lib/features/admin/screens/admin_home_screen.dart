@@ -164,7 +164,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
           ),
           AdminPage(
             'Expected shaking',
-            'What-if estimate for a town',
+            'Next 7 days, from past earthquakes',
             Icons.calculate_outlined,
             (_) => AdminEstimatorScreen(model: ShakingModel.instance),
           ),
